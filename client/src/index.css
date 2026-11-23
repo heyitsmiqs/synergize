@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-heading: "Poppins", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --color-mint-300: #8ee6c4;
+  --color-mint-500: #3ecf9a;
+  --color-mint-700: #1f8a64;
+  --color-navy-950: #0b1220;
+}
+
+body { font-family: var(--font-body); }
+h1, h2, h3 { font-family: var(--font-heading); }
