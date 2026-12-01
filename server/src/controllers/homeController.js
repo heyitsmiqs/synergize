@@ -1,5 +1,4 @@
 import { AuthToken, Home, Provider, User } from '../models/index.js'
-import { config } from '../config/env.js'
 import { HttpError } from '../middleware/routeErrors.js'
 import { deleteHomeData } from '../services/estimates.js'
 import { sendActionEmail } from '../services/email.js'
@@ -74,7 +73,7 @@ export async function createInvite(req, res) {
     inviteEmail: email,
     expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60_000),
   })
-  const actionUrl = `${config.CLIENT_URL.replace(/\/$/, '')}/accept-invite?inviteId=${invitation._id}&token=${token}`
+  const actionUrl = `${process.env.CLIENT_URL.replace(/\/$/, '')}/accept-invite?inviteId=${invitation._id}&token=${token}`
   const delivery = await sendActionEmail({
     to: email,
     subject: `Invitation to ${req.home.name} on Synergize`,

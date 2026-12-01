@@ -3,6 +3,7 @@ import { HttpError } from '../middleware/routeErrors.js'
 import { buildAdvisorSnapshot } from '../services/estimates.js'
 import { askAdvisor } from '../services/ai.js'
 import { serializeDocument } from '../utils/serialization.js'
+import 'dotenv/config'
 
 export async function listConversations(req, res) {
   const conversations = await AdvisorConversation.find({ homeId: req.home._id, userId: req.user._id })
@@ -13,6 +14,17 @@ export async function listConversations(req, res) {
     return { ...serializeDocument(conversation), latestMessage: latestMessage ? serializeDocument(latestMessage) : null }
   }))
   return res.json({ conversations: result })
+}
+
+export async function getConversation(req, res) {
+  const conversation = await AdvisorConversation.findOne({
+    _id: req.params.conversationId,
+    homeId: req.home._id,
+    userId: req.user._id,
+  })
+  if (!conversation) throw new HttpError(404, 'CONVERSATION_NOT_FOUND', 'Advisor conversation not found.')
+  const messages = await AdvisorMessage.find({ conversationId: conversation._id }).sort({ createdAt: 1 }).lean()
+  return res.json({ conversation: serializeDocument(conversation), messages: messages.map(serializeDocument) })
 }
 
 export async function sendMessage(req, res) {

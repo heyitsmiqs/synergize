@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import AppShell from '../../components/AppShell'
 import AppCard from '../../components/AppCard'
@@ -10,29 +10,55 @@ import { useApp } from '../../context/AppContext'
 export default function HomeSettingsPage() {
   const { homeId } = useParams()
   const navigate = useNavigate()
-  const { homes, updateHome, deleteHome } = useApp()
+  const { homes, updateHome, deleteHome, api, apiErrorMessage } = useApp()
   const home = homes.find((item) => item.id === homeId)
   const [form, setForm] = useState({
     name: home?.name || '',
     occupants: home?.occupants || 1,
     electricityEnabled: home?.electricityEnabled ?? true,
     waterEnabled: home?.waterEnabled ?? true,
+    size: home?.size?.value ?? '',
+    address: home?.address || '',
+    electricityProviderId: home?.electricityProviderId || '',
+    waterProviderId: home?.waterProviderId || '',
   })
+  const [providers, setProviders] = useState([])
+  const [rates, setRates] = useState({ electricity: null, water: null })
+  const [error, setError] = useState('')
 
-  const save = (event) => {
+  useEffect(() => {
+    let active = true
+    Promise.all([
+      api.get('/providers'),
+      api.get(`/homes/${homeId}/rates`),
+    ]).then(([providerResponse, rateResponse]) => {
+      if (!active) return
+      setProviders(providerResponse.data.providers)
+      setRates(Object.fromEntries(rateResponse.data.effectiveRates.map((item) => [item.type, item.rate])))
+    }).catch((requestError) => { if (active) setError(apiErrorMessage(requestError)) })
+    return () => { active = false }
+  }, [api, apiErrorMessage, homeId])
+
+  const save = async (event) => {
     event.preventDefault()
-    updateHome(homeId, {
-      name: form.name,
-      occupants: Number(form.occupants),
-      electricityEnabled: form.electricityEnabled,
-      waterEnabled: form.waterEnabled,
-    })
+    setError('')
+    try {
+      await updateHome(homeId, {
+        name: form.name,
+        occupants: Number(form.occupants),
+        size: { value: Number(form.size || 0), unit: 'sqm' },
+        address: form.address,
+        electricityProviderId: form.electricityProviderId || null,
+        waterProviderId: form.waterProviderId || null,
+        electricityEnabled: form.electricityEnabled,
+        waterEnabled: form.waterEnabled,
+      })
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
   }
 
   const remove = () => {
     if (!window.confirm(`Delete ${home?.name}? This cannot be undone.`)) return
-    deleteHome(homeId)
-    navigate('/app/homes')
+    deleteHome(homeId).then(() => navigate('/app/homes')).catch((requestError) => setError(apiErrorMessage(requestError)))
   }
 
   return (
@@ -50,7 +76,7 @@ export default function HomeSettingsPage() {
             <FormField id="settings-home-name" label="Home name" value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} />
             <div className="max-[600px]:grid-cols-[minmax(0,1fr)] grid grid-cols-[1fr_1fr] gap-8 mt-6 max-[600px]:gap-4">
               <FormField id="settings-occupants" label="Occupants" type="number" min="1" value={form.occupants} onChange={(event) => setForm((current) => ({ ...current, occupants: event.target.value }))} />
-              <FormField id="settings-floor-area" label="Floor area (m²)" type="number" value={home?.size?.value || 85} />
+              <FormField id="settings-floor-area" label="Floor area (m²)" type="number" value={form.size} onChange={(event) => setForm((current) => ({ ...current, size: event.target.value }))} />
             </div>
           </AppCard>
 
@@ -65,9 +91,9 @@ export default function HomeSettingsPage() {
             </div>
             <label className="grid gap-2 text-(--text) [&_select]:h-14 [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-3.5 [&_select]:bg-white [&_select]:p-[0_17px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium max-[600px]:[&_select]:w-full max-[600px]:[&_select]:min-w-0 max-[600px]:[&_select]:h-12 max-[600px]:[&_select]:p-[0_12px]">
               <span>Provider</span>
-              <select><option>Other · I will enter my own rates</option></select>
+              <select value={form.electricityProviderId} onChange={(event) => setForm((current) => ({ ...current, electricityProviderId: event.target.value }))}><option value="">Other · I will enter my own rates</option>{providers.filter((provider) => provider.type === 'electricity').map((provider) => <option key={provider.id} value={provider.id}>{provider.name}</option>)}</select>
             </label>
-            <p>Current own rate: ₱12.00 / kWh</p>
+            <p>{rates.electricity ? `Current rate: ₱${rates.electricity.ratePerUnit} / kWh` : 'No electricity rate saved yet.'}</p>
             <div className="flex items-center justify-between text-(--body) max-[600px]:gap-2.5 max-[600px]:flex-wrap">
               <strong>Water tracking</strong>
               <label className=" [&_input]:absolute [&_input]:opacity-[0] [&_span]:w-22.5 [&_span]:h-10.5 [&_span]:block [&_span]:relative [&_span]:rounded-4xl [&_span]:[background:var(--primary)] [&_span]:cursor-pointer [&_span::after]:[content:''] [&_span::after]:w-7.5 [&_span::after]:h-7.5 [&_span::after]:absolute [&_span::after]:top-1.5 [&_span::after]:right-2 [&_span::after]:rounded-[50%] [&_span::after]:[background:white] [&_span::after]:[transition:right_180ms_ease] [&_input:not(:checked)+span]:[background:var(--border)] [&_input:not(:checked)+span::after]:right-13">
@@ -77,9 +103,9 @@ export default function HomeSettingsPage() {
             </div>
             <label className="grid gap-2 text-(--text) [&_select]:h-14 [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-3.5 [&_select]:bg-white [&_select]:p-[0_17px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium max-[600px]:[&_select]:w-full max-[600px]:[&_select]:min-w-0 max-[600px]:[&_select]:h-12 max-[600px]:[&_select]:p-[0_12px]">
               <span>Provider</span>
-              <select><option>Other · I will enter my own rates</option></select>
+              <select value={form.waterProviderId} onChange={(event) => setForm((current) => ({ ...current, waterProviderId: event.target.value }))}><option value="">Other · I will enter my own rates</option>{providers.filter((provider) => provider.type === 'water').map((provider) => <option key={provider.id} value={provider.id}>{provider.name}</option>)}</select>
             </label>
-            <p>Current own rate: ₱40.00 / m³</p>
+            <p>{rates.water ? `Current rate: ₱${rates.water.ratePerUnit} / m³` : 'No water rate saved yet.'}</p>
           </AppCard>
 
           <div className="flex items-center gap-8 max-[600px]:items-stretch max-[600px]:flex-col max-[600px]:gap-2">
@@ -89,6 +115,7 @@ export default function HomeSettingsPage() {
           <button type="button" className="min-h-14.5 [justify-self:start] [border:0] rounded-2xl [background:#c83c3c] p-[0_32px] text-[white] font-semibold cursor-pointer max-[600px]:w-full max-[600px]:justify-self-stretch max-[600px]:p-[0_12px]" onClick={remove}>
             Delete this home
           </button>
+          {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
         </form>
       </main>
     </AppShell>

@@ -7,6 +7,8 @@ import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
 import PageHeader from '../../components/PageHeader'
 import { useApp } from '../../context/AppContext'
+import { api, apiErrorMessage } from '../../api/axios'
+import { useApiResource } from '../../api/hooks'
 
 const catalog = [
   { name: 'Showers', liters: 40, uses: 1, days: 7, person: true, type: 'Shower' },
@@ -21,21 +23,40 @@ export default function WaterActivitiesPage() {
   const { homeId } = useParams()
   const { homes } = useApp()
   const home = homes.find((item) => item.id === homeId)
-  const [activities, setActivities] = useState(catalog)
+  const { data: activities, setData: setActivities, error: activityError, reload } = useApiResource(`/homes/${homeId}/water-activities`, 'activities')
   const [modal, setModal] = useState(false)
+  const [editingId, setEditingId] = useState(null)
   const [custom, setCustom] = useState(false)
   const [query, setQuery] = useState('')
+  const [error, setError] = useState('')
   const [form, setForm] = useState({
     name: 'Showers', liters: 40, uses: 1, days: 7, type: 'Shower', fixture: 'Standard shower', person: true,
   })
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault()
-    setActivities((current) => [
-      ...current,
-      { name: form.name, liters: Number(form.liters), uses: Number(form.uses), days: Number(form.days), person: form.person, type: form.type },
-    ])
-    setModal(false)
+    setError('')
+    const type = ({ Shower: 'shower', Toilet: 'toilet', Kitchen: 'dishwashing', Laundry: 'laundry', Garden: 'garden' })[form.type] || 'other'
+    const payload = {
+      name: form.name,
+      type,
+      litersPerUse: Number(form.liters),
+      usesPerDay: Number(form.uses),
+      daysPerWeek: Number(form.days),
+      perPerson: form.person,
+      settings: { fixture: form.fixture },
+    }
+    try {
+      if (editingId) {
+        const { data } = await api.patch(`/homes/${homeId}/water-activities/${editingId}`, payload)
+        setActivities((current) => current.map((item) => item.id === editingId ? data.activity : item))
+      } else {
+        await api.post(`/homes/${homeId}/water-activities`, payload)
+        await reload()
+      }
+      setModal(false)
+      setEditingId(null)
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
   }
 
   const filtered = catalog.filter((item) => item.name.toLowerCase().includes(query.toLowerCase()))
@@ -47,7 +68,7 @@ export default function WaterActivitiesPage() {
           breadcrumb={`Homes > ${home?.name || 'Family House'} > Water`}
           title="Water activities"
           description="Keep your water estimate in sync with your family's everyday habits."
-          action={<AppButton onClick={() => { setCustom(false); setModal(true) }}>+ Add activity</AppButton>}
+          action={<AppButton onClick={() => { setCustom(false); setEditingId(null); setForm({ name: 'Showers', liters: 40, uses: 1, days: 7, type: 'Shower', fixture: 'Standard shower', person: true }); setModal(true) }}>+ Add activity</AppButton>}
         />
         <nav className="max-[900px]:overflow-x-auto h-14.5 flex items-end gap-8 [border-bottom:1px_solid_#edf0f1] mb-6 [&_a]:h-14.5 [&_a]:flex [&_a]:items-center [&_a]:[border-bottom:3px_solid_transparent] [&_a]:text-(--text) [&_a]:font-medium [&_a.active]:border-b-(--primary) [&_a.active]:text-(--primary) [&_a.active]:font-semibold max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:max-w-full max-[600px]:gap-5 max-[600px]:overflow-x-auto max-[600px]:[&_a]:flex-[0_0_auto]">
           <Link to={`/app/h/${homeId}/water`}>Overview</Link>
@@ -59,22 +80,23 @@ export default function WaterActivitiesPage() {
             <div className="grid grid-cols-[1.8fr_repeat(5,1fr)_90px] items-center gap-3 min-h-11 p-[0_24px] [border-bottom:1px_solid_#edf0f1] text-(--text) uppercase">
               <span>Activity</span><span>Liters / use</span><span>Uses / day</span><span>Days / week</span><span>Per person</span><span>L / day</span><span />
             </div>
-            {activities.map((activity, index) => {
-              const litresPerDay = activity.liters * activity.uses * activity.days / 7 * (activity.person ? home?.occupants || 4 : 1)
+            {activities.map((activity) => {
+              const litresPerDay = activity.litersPerUse * activity.usesPerDay * activity.daysPerWeek / 7 * (activity.perPerson ? home?.occupants || 1 : 1)
               return (
-                <div className="grid grid-cols-[1.8fr_repeat(5,1fr)_90px] items-center gap-3 min-h-18 p-[0_24px] [border-bottom:1px_solid_#edf0f1] [&_>_div:first-child]:grid [&_>_div:first-child]:gap-0.5 [&_strong]:text-(--body) [&_small]:text-(--text) [&_small]:capitalize" key={`${activity.name}-${index}`}>
+                <div className="grid grid-cols-[1.8fr_repeat(5,1fr)_90px] items-center gap-3 min-h-18 p-[0_24px] [border-bottom:1px_solid_#edf0f1] [&_>_div:first-child]:grid [&_>_div:first-child]:gap-0.5 [&_strong]:text-(--body) [&_small]:text-(--text) [&_small]:capitalize" key={activity.id}>
                   <div><strong>{activity.name}</strong><small>{activity.type}</small></div>
-                  <span>{activity.liters}</span><span>{activity.uses}</span><span>{activity.days}</span>
-                  <span>{activity.person ? 'Yes' : 'No'}</span><strong>{litresPerDay}</strong>
+                  <span>{activity.litersPerUse}</span><span>{activity.usesPerDay}</span><span>{activity.daysPerWeek}</span>
+                  <span>{activity.perPerson ? 'Yes' : 'No'}</span><strong>{litresPerDay.toFixed(0)}</strong>
                   <div className="[&_button]:w-9 [&_button]:h-9 [&_button]:grid [&_button]:place-items-center [&_button]:[border:0] [&_button]:rounded-lg [&_button]:[background:transparent] [&_button]:text-(--primary) [&_button]:cursor-pointer flex justify-end">
-                    <button type="button" aria-label={`Edit ${activity.name}`}><Pencil size={18} /></button>
-                    <button type="button" aria-label={`Remove ${activity.name}`} onClick={() => setActivities((current) => current.filter((_, itemIndex) => itemIndex !== index))}><Trash2 size={18} /></button>
+                    <button type="button" aria-label={`Edit ${activity.name}`} onClick={() => { setEditingId(activity.id); setCustom(activity.type === 'other'); setForm({ name: activity.name, liters: activity.litersPerUse, uses: activity.usesPerDay, days: activity.daysPerWeek, type: ({ shower: 'Shower', toilet: 'Toilet', laundry: 'Laundry', dishwashing: 'Kitchen', cooking_drinking: 'Kitchen', garden: 'Garden' })[activity.type] || 'Other', fixture: activity.settings?.fixture || 'Standard shower', person: activity.perPerson }); setModal(true) }}><Pencil size={18} /></button>
+                    <button type="button" aria-label={`Remove ${activity.name}`} onClick={async () => { try { await api.delete(`/homes/${homeId}/water-activities/${activity.id}`); setActivities((current) => current.filter((item) => item.id !== activity.id)) } catch (requestError) { setError(apiErrorMessage(requestError)) } }}><Trash2 size={18} /></button>
                   </div>
                 </div>
               )
             })}
           </div>
         </AppCard>
+        {activityError || error ? <p className="m-0 text-sm text-red-700" role="alert">{error || activityError}</p> : null}
 
         {modal ? (
           <div className="fixed z-20 inset-0 grid place-items-center [background:rgba(32,51,66,0.28)] [backdrop-filter:blur(2px)] p-6" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setModal(false)}>
@@ -85,7 +107,7 @@ export default function WaterActivitiesPage() {
                   <input className="w-full h-13.5 block [border:1px_solid_var(--border)] rounded-xl [background:white] p-[0_16px] text-(--body) font-[Inter,sans-serif] font-medium" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search water activities..." />
                   <div className="max-[900px]:grid-cols-2 max-[600px]:grid-cols-[1fr] grid grid-cols-3 gap-4 mt-6 [&_button]:min-h-37.5 [&_button]:flex [&_button]:flex-col [&_button]:items-start [&_button]:justify-between [&_button]:[border:1px_solid_var(--border)] [&_button]:rounded-2xl [&_button]:[background:white] [&_button]:p-6 [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer [&_button.active]:[border:2px_solid_var(--primary)] [&_button.active]:[background:#edf7f9]">
                     {(query ? filtered : catalog).map((item, index) => (
-                      <button type="button" key={`${item.name}-${index}`} className={form.name === item.name ? 'active' : ''} onClick={() => setForm((current) => ({ ...current, name: item.name, liters: item.liters, uses: item.uses, days: item.days, person: item.person }))}>
+                      <button type="button" key={`${item.name}-${index}`} className={form.name === item.name ? 'active' : ''} onClick={() => setForm((current) => ({ ...current, name: item.name, liters: item.liters, uses: item.uses, days: item.days, person: item.person, type: item.type }))}>
                         <Droplets size={28} /><span>{item.name}</span>
                       </button>
                     ))}

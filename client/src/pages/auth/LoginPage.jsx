@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Eye } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import AuthLayout from '../../components/AuthLayout'
@@ -7,12 +8,21 @@ import { useApp } from '../../context/AppContext'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { login } = useApp()
+  const { login, apiErrorMessage } = useApp()
+  const [identifier, setIdentifier] = useState('')
+  const [password, setPassword] = useState('')
+  const [remember, setRemember] = useState(true)
+  const [error, setError] = useState('')
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    login()
-    navigate('/app', { replace: true })
+    setError('')
+    try {
+      const { user } = await login(identifier, password, remember)
+      navigate(user.onboardingCompleted ? '/app' : '/privacy', { replace: true })
+    } catch (requestError) {
+      setError(apiErrorMessage(requestError))
+    }
   }
 
   return (
@@ -33,6 +43,8 @@ export default function LoginPage() {
           label="Username or email"
           placeholder="Enter your username or email"
           autoComplete="username"
+          value={identifier}
+          onChange={(event) => setIdentifier(event.target.value)}
         />
         <div className="relative">
           <FormField
@@ -41,14 +53,17 @@ export default function LoginPage() {
             type="password"
             placeholder="Enter your password"
             autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
           />
           <Eye className="absolute right-4 bottom-5 text-[#96a4aa] pointer-events-none" size={24} aria-hidden="true" />
         </div>
         <label className="flex items-center gap-2 text-(--body) [&_input]:accent-(--primary)">
-          <input type="checkbox" defaultChecked />
+          <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
           <span>Stay logged in</span>
         </label>
       </form>
+      {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
 
       <div className="flex items-center justify-between text-(--primary) font-medium">
         <AppButton type="submit" form="login-form">Login</AppButton>

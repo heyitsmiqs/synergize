@@ -20,7 +20,7 @@ export const registrationBody = z.object({
   gender: z.enum(['female', 'male', 'non-binary', 'prefer-not-to-say']).optional(),
   birthdate: z.coerce.date().optional(),
   address: z.string().trim().max(300).optional().default(''),
-  privacyAccepted: z.literal(true),
+  privacyAccepted: z.boolean().optional().default(false),
 })
 
 export const loginBody = z.object({

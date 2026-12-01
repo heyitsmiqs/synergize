@@ -1,6 +1,5 @@
 import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
-import { config } from '../config/env.js'
 import { Home, Session, User } from '../models/index.js'
 import { HttpError } from './routeErrors.js'
 
@@ -13,7 +12,7 @@ export async function requireAuth(req, _res, next) {
 
   let claims
   try {
-    claims = jwt.verify(token, config.JWT_ACCESS_SECRET)
+    claims = jwt.verify(token, process.env.JWT_ACCESS_SECRET)
   } catch {
     return next(new HttpError(401, 'UNAUTHENTICATED', 'Sign in to continue.'))
   }

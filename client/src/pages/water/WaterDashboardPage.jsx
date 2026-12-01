@@ -5,16 +5,19 @@ import AppCard from '../../components/AppCard'
 import AppButton from '../../components/AppButton'
 import PageHeader from '../../components/PageHeader'
 import { useApp } from '../../context/AppContext'
+import { useApiResource } from '../../api/hooks'
 
 export default function WaterDashboardPage() {
   const { homeId } = useParams()
   const { homes } = useApp()
   const home = homes.find((item) => item.id === homeId)
-  const data = [
-    { month: 'Jan', value: 15 }, { month: 'Feb', value: 15.5 },
-    { month: 'Mar', value: 15.1 }, { month: 'Apr', value: 15.4 },
-    { month: 'May', value: 15.2 },
-  ]
+  const { data: summary } = useApiResource(`/homes/${homeId}/water/summary`, 'summary', null)
+  const { data: bills } = useApiResource(`/homes/${homeId}/bills?type=water`, 'bills')
+  const data = bills.slice(0, 6).reverse().map((bill) => ({ month: new Date(`${bill.billingMonth}-01`).toLocaleString(undefined, { month: 'short' }), value: bill.consumption }))
+  const dailyLiters = summary?.dailyLiters || 0
+  const monthlyM3 = summary?.monthlyM3 || 0
+  const rate = summary?.rate?.ratePerUnit
+  const money = (value) => value == null ? 'Add a rate' : `₱${Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
   if (!home?.waterEnabled) {
     return (
@@ -43,19 +46,19 @@ export default function WaterDashboardPage() {
         <section>
           <div className="grid grid-cols-3 gap-6 mb-6 max-[900px]:grid-cols-1">
             <AppCard className="min-h-42 flex flex-col justify-center p-6 [&_p]:m-0 [&_p]:text-(--text) [&_p:first-child]:font-medium [&_strong]:my-2 [&_strong]:text-(--body) [&_strong]:tracking-[-1.6px]">
-              <p>Estimated daily use</p><strong className="text-3xl">500 liters</strong><p>125 liters per person</p>
+              <p>Estimated daily use</p><strong className="text-3xl">{dailyLiters.toFixed(0)} liters</strong><p>{home?.occupants ? `${(dailyLiters / home.occupants).toFixed(0)} liters per person` : 'Across your home'}</p>
             </AppCard>
             <AppCard className="min-h-42 flex flex-col justify-center p-6 [&_p]:m-0 [&_p]:text-(--text) [&_p:first-child]:font-medium [&_strong]:my-2 [&_strong]:text-(--body) [&_strong]:tracking-[-1.6px]">
-              <p>Estimated monthly use</p><strong className="text-3xl">15.2 m³</strong><p>Based on 30.4 days</p>
+              <p>Estimated monthly use</p><strong className="text-3xl">{monthlyM3.toFixed(2)} m³</strong><p>Based on 30.4 days</p>
             </AppCard>
             <AppCard className="min-h-42 flex flex-col justify-center p-6 [&_p]:m-0 [&_p]:text-(--text) [&_p:first-child]:font-medium [&_strong]:my-2 [&_strong]:text-(--body) [&_strong]:tracking-[-1.6px]">
-              <p>Estimated monthly bill</p><strong className="text-3xl">₱608.00</strong><p>Own rate: ₱40.00 / m³</p>
+              <p>Estimated monthly bill</p><strong className="text-3xl">{money(summary?.estimatedBillPhp)}</strong><p>{rate == null ? 'Add a water rate' : `₱${rate} / m³`}</p>
             </AppCard>
           </div>
           <div className="grid grid-cols-[minmax(0,1.75fr)_minmax(300px,0.95fr)] gap-6 max-[900px]:grid-cols-1">
             <AppCard className="min-h-98.5 p-8 rounded-3xl [&_h2]:m-0 [&_h2]:text-(--body) [&_p]:mt-1.5 [&_p]:mx-0 [&_p]:mb-0 [&_p]:text-(--text) [&_small]:block [&_small]:mt-2 [&_small]:text-(--text)">
               <h2>Your consumption trend</h2>
-              <p>Actual bills · January–May 2026</p>
+              <p>Recorded monthly bills</p>
               <div className="h-61.25 mt-3">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data} barCategoryGap="35%">
@@ -66,14 +69,14 @@ export default function WaterDashboardPage() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-              <small>Current estimate: 15.2 m³ / month</small>
+              <small>Current estimate: {monthlyM3.toFixed(2)} m³ / month</small>
             </AppCard>
             <div className="grid gap-6 [&_a]:text-(--primary) [&_a]:font-semibold">
               <AppCard className="min-h-46 flex flex-col justify-center p-8 [&_span]:text-(--text) [&_p]:m-0 [&_p]:text-(--text) [&_strong]:my-3 [&_strong]:text-(--body)">
-                <span>Current rate · June 2026</span><strong className="text-3xl tracking-[-5%]">₱40.00 / m³</strong><p>Own rate · Illustrative household data</p>
+                <span>Current rate · {summary?.rate?.effectiveMonth || 'not set'}</span><strong className="text-3xl tracking-[-5%]">{rate == null ? 'Not set' : `₱${rate} / m³`}</strong><p>{summary?.rate?.source || 'Add a rate in History'}</p>
               </AppCard>
               <AppCard className="min-h-46 flex flex-col justify-center p-8 [&_span]:text-(--text) [&_p]:m-0 [&_p]:text-(--text) [&_strong]:my-3 [&_strong]:text-(--body)">
-                <span>Latest actual bill · May 2026</span><strong className="text-3xl tracking-[-5%]">₱620.00</strong><p>15.5 m³ recorded · <Link to={`/app/h/${homeId}/history`}>View history →</Link></p>
+                <span>Latest actual bill</span><strong className="text-3xl tracking-[-5%]">{money(summary?.latestBill?.amountPhp)}</strong><p>{summary?.latestBill ? `${summary.latestBill.consumption} m³ recorded · ` : ''}<Link to={`/app/h/${homeId}/history`}>View history →</Link></p>
               </AppCard>
             </div>
           </div>

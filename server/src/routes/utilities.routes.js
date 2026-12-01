@@ -39,6 +39,7 @@ router.get('/homes/:homeId/water/recommendations', requireAuth, homeId, requireH
 
 router.get('/homes/:homeId/rates', requireAuth, validateRequest({ params: idParams, query: utilityQuery }), requireHomeAccess, utilities.listRates)
 router.put('/homes/:homeId/rates', requireAuth, validateRequest({ params: idParams, body: rateBody }), requireHomeAccess, utilities.upsertRate)
+router.delete('/homes/:homeId/rates/:rateId', requireAuth, validateRequest({ params: idParams.extend({ rateId: z.string().regex(/^[\da-f]{24}$/i) }) }), requireHomeAccess, utilities.deleteRate)
 router.post('/homes/:homeId/rates/sync', requireAuth, validateRequest({ params: idParams, body: rateSyncBody }), requireHomeAccess, utilities.syncRates)
 
 export default router

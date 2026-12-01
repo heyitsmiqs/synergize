@@ -11,6 +11,25 @@
   --page: #f5f7f8;
 }
 
+:root.dark {
+  color-scheme: dark;
+  --primary: #65bbd0;
+  --secondary: #efb766;
+  --body: #e3edf1;
+  --text: #aebdc4;
+  --border: #3a4c56;
+  --accent: #293e49;
+  --page: #14232b;
+  --color-primary: #65bbd0;
+  --color-secondary: #efb766;
+  --color-body: #e3edf1;
+  --color-text: #aebdc4;
+  --color-border: #3a4c56;
+  --color-accent: #293e49;
+  --color-surface: #20333d;
+  --color-page: #14232b;
+}
+
 @theme {
   --font-heading: "Inter", sans-serif;
   --font-body: "Inter", sans-serif;
@@ -151,6 +170,38 @@
 body {
   margin: 0;
   min-width: 320px;
-  color: #203342;
+  color: var(--body);
   font-family: var(--font-body);
+}
+
+.dark body {
+  background: var(--page);
+}
+
+.dark .bg-white,
+.dark [class*="[background:white]"],
+.dark [class*="[background:#f5f5f5]"],
+.dark [class*="[background:#edf7f9]"] {
+  background-color: var(--color-surface) !important;
+}
+
+.dark [class*="[background:#edf0f1]"],
+.dark [class*="[background:#f3f6f7]"],
+.dark [class*="[background:linear-gradient(135deg,#edf0f1"] {
+  background-color: var(--accent) !important;
+  background-image: none !important;
+}
+
+.dark [class*="text-[#203342]"],
+.dark [class*="text-[#1c2a36]"],
+.dark [class*="text-[#151515]"] {
+  color: var(--body) !important;
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  color: var(--body);
+  background-color: var(--color-surface);
+  border-color: var(--border);
 }

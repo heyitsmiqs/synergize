@@ -1,6 +1,6 @@
 import bcrypt from 'bcrypt'
 import { AuthToken, Home, Session, User } from '../models/index.js'
-import { config } from '../config/env.js'
+
 import cloudinary, { uploadAvatar } from '../config/cloudinary.js'
 import { deleteHomeData } from '../services/estimates.js'
 import { sendActionEmail } from '../services/email.js'
@@ -35,7 +35,7 @@ export async function requestEmailChange(req, res) {
   })
   req.user.pendingEmail = nextEmail
   await req.user.save()
-  const actionUrl = `${config.CLIENT_URL.replace(/\/$/, '')}/verify-email?token=${token}&action=change-email`
+  const actionUrl = `${process.env.CLIENT_URL.replace(/\/$/, '')}/verify-email?token=${token}&action=change-email`
   const delivery = await sendActionEmail({
     to: nextEmail,
     subject: 'Confirm your new Synergize email',
@@ -92,7 +92,7 @@ export async function deleteAccount(req, res) {
   await User.deleteOne({ _id: user._id })
   res.clearCookie('refreshToken', {
     httpOnly: true,
-    secure: config.NODE_ENV === 'production',
+    secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/api/auth',
   })

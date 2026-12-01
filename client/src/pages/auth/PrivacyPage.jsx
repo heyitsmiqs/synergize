@@ -5,16 +5,24 @@ import { useApp } from '../../context/AppContext'
 
 export default function PrivacyPage() {
   const navigate = useNavigate()
-  const { authenticated, registration, setRegistration } = useApp()
+  const { authenticated, registration, setRegistration, api, apiErrorMessage } = useApp()
   const [accepted, setAccepted] = useState(false)
+  const [error, setError] = useState('')
   const sections = [
     ['Information you provide', 'Account details, home profiles, appliance usage, water activities, utility rates and bills help us estimate consumption and personalize your experience.'],
     ['How it is used', 'Your inputs support estimates, comparisons and recommendations. Your profile and home data can be updated in Settings. Estimates are guides, not utility invoices.'],
     ['AI Advisor', 'The Advisor uses a snapshot of household usage and recent bills. Names, email addresses and street addresses are excluded from that snapshot. AI advice should be checked before acting.'],
     ['Your choices', 'You can edit your account or homes. Deleting your account also deletes its homes and their related data. Email verification and password-reset links support account access.'],
   ]
-  const continueFromPrivacy = () => {
+  const continueFromPrivacy = async () => {
     if (!accepted) return
+    setError('')
+    try {
+      if (authenticated) await api.patch('/users/me', { privacyAccepted: true })
+    } catch (requestError) {
+      setError(apiErrorMessage(requestError))
+      return
+    }
     if (authenticated && registration.step >= 5) {
       setRegistration((current) => ({ ...current, privacyAccepted: true }))
       navigate('/onboarding')
@@ -46,6 +54,7 @@ export default function PrivacyPage() {
           </AppButton>
           {!authenticated ? <Link className="font-medium text-primary hover:underline" to="/register">Back to registration</Link> : null}
         </div>
+        {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
       </section>
     </main>
   )

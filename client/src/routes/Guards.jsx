@@ -2,7 +2,8 @@ import { Navigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 
 export function PublicOnly({ children }) {
-  const { authenticated, onboardingCompleted } = useApp()
+  const { authReady, authenticated, onboardingCompleted } = useApp()
+  if (!authReady) return null
   if (authenticated && onboardingCompleted) {
     return <Navigate to="/app" replace />
   }
@@ -10,7 +11,8 @@ export function PublicOnly({ children }) {
 }
 
 export function AuthenticatedGuard({ children }) {
-  const { authenticated, onboardingCompleted } = useApp()
+  const { authReady, authenticated, onboardingCompleted } = useApp()
+  if (!authReady) return null
   if (!authenticated) {
     return <Navigate to="/login" replace />
   }
@@ -21,7 +23,8 @@ export function AuthenticatedGuard({ children }) {
 }
 
 export function OnboardingGuard({ children }) {
-  const { authenticated, onboardingCompleted, registration } = useApp()
+  const { authReady, authenticated, onboardingCompleted, registration } = useApp()
+  if (!authReady) return null
   if (!authenticated) {
     return <Navigate to="/login" replace />
   }

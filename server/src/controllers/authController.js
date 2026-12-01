@@ -2,7 +2,6 @@ import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { timingSafeEqual } from 'node:crypto'
 import { AuthToken, Home, Session, User } from '../models/index.js'
-import { config } from '../config/env.js'
 import { HttpError } from '../middleware/routeErrors.js'
 import { sendActionEmail } from '../services/email.js'
 import { createOpaqueToken, hashToken, signAccessToken, signRefreshToken } from '../utils/tokens.js'
@@ -11,7 +10,7 @@ import { serializeDocument, serializeUser } from '../utils/serialization.js'
 const refreshCookieName = 'refreshToken'
 const refreshCookieOptions = {
   httpOnly: true,
-  secure: config.NODE_ENV === 'production',
+  secure: process.env.NODE_ENV === 'production',
   sameSite: 'lax',
   path: '/api/auth',
 }
@@ -33,7 +32,7 @@ async function createActionToken({ userId, type, email, urlPath, subject, headin
   const token = createOpaqueToken()
   const expiresAt = new Date(Date.now() + (type === 'reset_password' ? 60 : 24 * 60) * 60 * 1000)
   await AuthToken.create({ userId, type, tokenHash: hashToken(token), expiresAt, newEmail })
-  const actionUrl = `${config.CLIENT_URL.replace(/\/$/, '')}${urlPath}?token=${token}`
+  const actionUrl = `${process.env.CLIENT_URL.replace(/\/$/, '')}${urlPath}?token=${token}`
   return sendActionEmail({ to: email, subject, heading, message, actionLabel, actionUrl })
 }
 
@@ -50,7 +49,7 @@ export async function register(req, res) {
     gender: body.gender,
     birthdate: body.birthdate,
     address: body.address,
-    privacyAcceptedAt: new Date(),
+    privacyAcceptedAt: body.privacyAccepted ? new Date() : null,
   })
 
   const emailResult = await createActionToken({
@@ -142,8 +141,8 @@ export async function login(req, res) {
   await user.save()
   const persistent = req.body.remember
   const expiresAt = new Date(Date.now() + (persistent
-    ? config.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60_000
-    : config.SESSION_TTL_HOURS * 60 * 60_000))
+    ? process.env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60_000
+    : process.env.SESSION_TTL_HOURS * 60 * 60_000))
   const session = await Session.create({
     userId: user._id,
     tokenHash: 'pending',
@@ -169,7 +168,7 @@ export async function refresh(req, res) {
   if (!rawToken) throw new HttpError(401, 'UNAUTHENTICATED', 'Sign in to continue.')
   let claims
   try {
-    claims = jwt.verify(rawToken, config.JWT_REFRESH_SECRET)
+    claims = jwt.verify(rawToken, process.env.JWT_REFRESH_SECRET)
   } catch {
     clearRefreshCookie(res)
     throw new HttpError(401, 'UNAUTHENTICATED', 'Sign in to continue.')
@@ -206,7 +205,7 @@ export async function logout(req, res) {
   const rawToken = req.cookies?.[refreshCookieName]
   if (rawToken) {
     try {
-      const claims = jwt.verify(rawToken, config.JWT_REFRESH_SECRET)
+      const claims = jwt.verify(rawToken, process.env.JWT_REFRESH_SECRET)
       if (claims.typ === 'refresh' && claims.sid && claims.sub) {
         await Session.deleteOne({ _id: claims.sid, userId: claims.sub })
       }

@@ -47,10 +47,12 @@ The API uses bearer access tokens for protected routes and rotates the HTTP-only
 | GET | `/homes/:homeId/electricity/recommendations` | Electricity recommendations |
 | GET | `/homes/:homeId/water/recommendations` | Water recommendations |
 | GET, PUT | `/homes/:homeId/rates` | List or save home rates |
+| DELETE | `/homes/:homeId/rates/:rateId` | Remove a home rate |
 | POST | `/homes/:homeId/rates/sync` | Sync available provider rates |
 | GET, POST | `/homes/:homeId/bills` | List or add monthly bills |
 | PATCH, DELETE | `/bills/:billId` | Update or remove a bill |
 | GET | `/homes/:homeId/advisor/conversations` | List advisor conversations |
+| GET | `/homes/:homeId/advisor/conversations/:conversationId` | Load a conversation and its messages |
 | POST | `/homes/:homeId/advisor/messages` | Send a question to the advisor |
 
 Invalid request payloads return `400 VALIDATION_ERROR`; unknown API routes return `404 NOT_FOUND`. Controllers use one JSON error envelope so the frontend can display API errors consistently.

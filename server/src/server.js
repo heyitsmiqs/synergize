@@ -1,13 +1,16 @@
-import { config } from './config/env.js'
+import dns from 'node:dns'
 import { connectToDatabase, disconnectFromDatabase } from './config/database.js'
 import app from './app.js'
 import './models/index.js'
+import 'dotenv/config'
+
+dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 async function startServer() {
   await connectToDatabase()
 
-  const server = app.listen(config.PORT, () => {
-    console.info(`Synergize API listening on port ${config.PORT}.`)
+  const server = app.listen(process.env.PORT, () => {
+    console.info(`Synergize API listening on port ${process.env.PORT}.`)
   })
 
   server.on('error', async (error) => {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Moon, Settings as SettingsIcon, Sun } from 'lucide-react'
 import AppShell from '../../components/AppShell'
 import AppCard from '../../components/AppCard'
@@ -8,13 +8,80 @@ import SelectField from '../../components/SelectField'
 import PageHeader from '../../components/PageHeader'
 import { useApp } from '../../context/AppContext'
 
-export default function AccountSettingsPage() {
-  const { profile, setProfile, theme, setTheme, logout } = useApp()
-  const [form, setForm] = useState(profile)
+const normalizeProfile = (value) => ({ ...value, birthdate: value.birthdate ? String(value.birthdate).slice(0, 10) : '' })
 
-  const save = (event) => {
+export default function AccountSettingsPage() {
+  const { profile, setProfile, theme, setTheme, logout, api, apiErrorMessage } = useApp()
+  const [form, setForm] = useState(() => normalizeProfile(profile))
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const avatarInput = useRef(null)
+
+  const save = async (event) => {
     event.preventDefault()
-    setProfile(form)
+    setError('')
+    setNotice('')
+    const updates = { ...form }
+    delete updates.email
+    delete updates.profilePicture
+    delete updates.preferredTheme
+    if (!updates.gender) delete updates.gender
+    if (!updates.birthdate) delete updates.birthdate
+    try {
+      const { data } = await api.patch('/users/me', updates)
+      setProfile(data.user)
+      setForm(normalizeProfile(data.user))
+      setNotice('Profile saved.')
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
+  }
+
+  const updatePassword = async () => {
+    setError('')
+    setNotice('')
+    try {
+      await api.patch('/users/me/password', { currentPassword, newPassword })
+      setCurrentPassword('')
+      setNewPassword('')
+      setNotice('Password updated.')
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
+  }
+
+  const changeEmail = async () => {
+    const email = window.prompt('Enter your new email address')
+    if (!email) return
+    setError('')
+    setNotice('')
+    try {
+      const { data } = await api.patch('/users/me/email', { email })
+      setNotice(data.message)
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
+  }
+
+  const uploadAvatar = async (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    const data = new FormData()
+    data.append('avatar', file)
+    setError('')
+    try {
+      const response = await api.post('/users/me/avatar', data)
+      setProfile(response.data.user)
+      setForm((current) => ({ ...current, profilePicture: response.data.user.profilePicture }))
+      setNotice('Profile photo updated.')
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
+    event.target.value = ''
+  }
+
+  const removeAccount = async () => {
+    if (!window.confirm('Delete your account and every home? This cannot be undone.')) return
+    const password = window.prompt('Enter your password to confirm account deletion')
+    if (!password) return
+    try {
+      await api.delete('/users/me', { data: { password } })
+      await logout()
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
   }
 
   return (
@@ -26,7 +93,8 @@ export default function AccountSettingsPage() {
             <h2>Personal details</h2>
             <div className="flex items-center gap-4 mb-6 [&_>_span]:w-13 [&_>_span]:h-13 [&_>_span]:grid [&_>_span]:place-items-center [&_>_span]:rounded-full [&_>_span]:[background:var(--border)] [&_>_span]:text-(--body) [&_button]:[border:0] [&_button]:[background:transparent] [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer">
               <span>{form.firstName?.[0] || 'J'}</span>
-              <button type="button">Change profile photo</button>
+              <button type="button" onClick={() => avatarInput.current?.click()}>Change profile photo</button>
+              <input ref={avatarInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={uploadAvatar} />
             </div>
             <div className="max-[600px]:grid-cols-[minmax(0,1fr)] grid grid-cols-[1fr_1fr] gap-4">
               <FormField id="account-first" label="First name" value={form.firstName || ''} onChange={(event) => setForm((current) => ({ ...current, firstName: event.target.value }))} />
@@ -47,19 +115,19 @@ export default function AccountSettingsPage() {
             </div>
             <div className="max-[600px]:flex-col max-[600px]:items-stretch flex gap-6 mt-6 [&_button:last-child]:[border:0] [&_button:last-child]:[background:transparent] [&_button:last-child]:text-(--text) [&_button:last-child]:font-semibold max-[600px]:gap-2.5">
               <AppButton type="submit">Save profile</AppButton>
-              <button type="button" onClick={() => setForm(profile)}>Cancel</button>
+              <button type="button" onClick={() => setForm(normalizeProfile(profile))}>Cancel</button>
             </div>
           </AppCard>
           <div className="max-[900px]:grid-cols-[1fr] grid gap-6 [align-content:start] max-[600px]:grid-cols-[minmax(0,1fr)]">
             <AppCard className="rounded-4xl p-8 [&_h2]:mx-0 [&_h2]:mb-6 [&_h2]:text-(--body) grid gap-4 max-[600px]:min-w-0 max-[600px]:p-4.5">
               <h2>Email &amp; security</h2>
-              <FormField id="account-email" label="Email address" type="email" value={form.email || ''} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} />
-              <div className="[&_button]:[border:0] [&_button]:[background:transparent] [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer flex justify-between text-(--text) max-[600px]:flex-wrap max-[600px]:gap-2"><span>Verified email</span><button type="button">Change email →</button></div>
-              <FormField id="account-password" label="Current password" type="password" value="••••••••" readOnly />
-              <FormField id="account-new-password" label="New password" type="password" placeholder="••••••••" />
+              <FormField id="account-email" label="Email address" type="email" value={form.email || ''} readOnly />
+              <div className="[&_button]:[border:0] [&_button]:[background:transparent] [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer flex justify-between text-(--text) max-[600px]:flex-wrap max-[600px]:gap-2"><span>{profile.emailVerified ? 'Verified email' : 'Email not verified'}</span><button type="button" onClick={changeEmail}>Change email →</button></div>
+              <FormField id="account-password" label="Current password" type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
+              <FormField id="account-new-password" label="New password" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
               <div className="max-[600px]:flex-col max-[600px]:items-stretch flex gap-4 mt-2 max-[600px]:gap-2.5">
-                <AppButton type="button">Update password</AppButton>
-                <button type="button" className="h-15 [border:0] rounded-2xl [background:#c83c3c] px-6 text-[white] font-semibold cursor-pointer" onClick={() => window.confirm('Delete your account and every home?') && logout()}>Delete account</button>
+                <AppButton type="button" onClick={updatePassword}>Update password</AppButton>
+                <button type="button" className="h-15 [border:0] rounded-2xl [background:#c83c3c] px-6 text-[white] font-semibold cursor-pointer" onClick={removeAccount}>Delete account</button>
               </div>
             </AppCard>
             <AppCard className="rounded-4xl p-8 [&_h2]:mx-0 [&_h2]:mb-6 [&_h2]:text-(--body) max-[600px]:min-w-0 max-[600px]:p-4.5">
@@ -75,6 +143,7 @@ export default function AccountSettingsPage() {
               </div>
             </AppCard>
           </div>
+          {error || notice ? <p className={`m-0 text-sm ${error ? 'text-red-700' : 'text-(--primary)'}`} role={error ? 'alert' : 'status'}>{error || notice}</p> : null}
         </form>
       </main>
     </AppShell>

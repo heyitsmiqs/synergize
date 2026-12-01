@@ -1,10 +1,22 @@
+import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import AppButton from '../../components/AppButton'
 import { useApp } from '../../context/AppContext'
 
 export default function VerifyEmailPendingPage() {
   const navigate = useNavigate()
-  const { registration } = useApp()
+  const { registration, api, apiErrorMessage } = useApp()
+  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+
+  const resend = async () => {
+    setNotice('')
+    setError('')
+    try {
+      const { data } = await api.post('/auth/resend-verification', { identifier: registration.email })
+      setNotice(data.message)
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
+  }
 
   if (registration.step >= 2) {
     return <Navigate to="/register/basic-information" replace />
@@ -25,12 +37,14 @@ export default function VerifyEmailPendingPage() {
           <p>Get started with Synergize in just a few steps.</p>
         </header>
         <p className="m-0 text-(--body)">
-          Complete verification for <strong>{registration.email}</strong> to continue.
+          We sent a verification link to <strong>{registration.email}</strong>. Open it from your inbox, then sign in to continue.
         </p>
         <div className="max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-8">
-          <AppButton onClick={() => navigate('/verify-email')}>Open verification link</AppButton>
+          <AppButton onClick={() => navigate('/login')}>Go to sign in</AppButton>
+          <button type="button" className="font-medium text-primary hover:underline" onClick={resend}>Resend verification email</button>
           <Link className="font-medium text-primary hover:underline" to="/register">Use a different email</Link>
         </div>
+        {notice || error ? <p className={`m-0 text-sm ${error ? 'text-red-700' : 'text-(--primary)'}`} role={error ? 'alert' : 'status'}>{error || notice}</p> : null}
       </section>
     </main>
   )

@@ -1,38 +1,59 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Send } from 'lucide-react'
 import AppShell from '../../components/AppShell'
 import { useApp } from '../../context/AppContext'
+import { api, apiErrorMessage } from '../../api/axios'
 
 export default function AdvisorPage() {
   const { homeId } = useParams()
   const { homes } = useApp()
   const home = homes.find((item) => item.id === homeId)
   const [question, setQuestion] = useState('')
-  const [messages, setMessages] = useState([
-    { role: 'assistant', time: '8:45 PM', content: 'Start with small changes you can keep.' },
-  ])
-  const [conversations, setConversations] = useState([
-    { id: 1, title: 'Lowering my utility bills', date: `Today · ${home?.name || 'Family House'}` },
-  ])
+  const [messages, setMessages] = useState([])
+  const [conversations, setConversations] = useState([])
+  const [conversationId, setConversationId] = useState('')
+  const [error, setError] = useState('')
 
-  const send = (event) => {
+  const openConversation = useCallback(async (id) => {
+    setError('')
+    try {
+      const { data } = await api.get(`/homes/${homeId}/advisor/conversations/${id}`)
+      setConversationId(data.conversation.id)
+      setMessages(data.messages)
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
+  }, [homeId])
+
+  const loadConversations = useCallback(async (selectFirst = false) => {
+    try {
+      const { data } = await api.get(`/homes/${homeId}/advisor/conversations`)
+      setConversations(data.conversations)
+      if (selectFirst && data.conversations[0]) await openConversation(data.conversations[0].id)
+      else if (selectFirst) {
+        setConversationId('')
+        setMessages([])
+      }
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
+  }, [homeId, openConversation])
+
+  useEffect(() => { loadConversations(true) }, [loadConversations])
+
+  const send = async (event) => {
     event.preventDefault()
     if (!question.trim()) return
-    setMessages((current) => [
-      ...current,
-      { role: 'user', content: question.trim(), time: 'Now' },
-      { role: 'assistant', time: 'Now', content: 'Review your highest-use appliances, run full laundry loads, check taps for leaks, and compare estimates with your monthly bills.' },
-    ])
-    setQuestion('')
+    setError('')
+    try {
+      const { data } = await api.post(`/homes/${homeId}/advisor/messages`, { question: question.trim(), ...(conversationId ? { conversationId } : {}) })
+      setConversationId(data.conversation.id)
+      setMessages((current) => [...current, ...data.messages])
+      setQuestion('')
+      await loadConversations()
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
   }
 
   const newConversation = () => {
+    setConversationId('')
     setMessages([])
-    setConversations((current) => [
-      { id: Date.now(), title: 'New conversation', date: `Today · ${home?.name || 'Family House'}` },
-      ...current,
-    ])
   }
 
   return (
@@ -42,24 +63,25 @@ export default function AdvisorPage() {
           <header>
             <h1 className="text-5xl">AI Advisor</h1>
             <p>The companion app gets a companion AI advisor to help you with your electricity and water consumption.</p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <select aria-label="Previous conversation" value={conversationId} onChange={(event) => event.target.value ? openConversation(event.target.value) : newConversation()} className="min-h-11 rounded-xl border border-border bg-white px-3 text-body">
+                <option value="">New conversation</option>
+                {conversations.map((conversation) => <option key={conversation.id} value={conversation.id}>{conversation.title}</option>)}
+              </select>
+              <button type="button" className="text-primary" onClick={newConversation}>New chat</button>
+            </div>
           </header>
           <div className="w-[min(1000px,100%)] grid gap-4 max-[600px]:w-full max-[600px]:min-w-0">
             {messages.map((message, index) => (
-              <div className="flex flex-row align- gap-4 max-[600px]:flex-col max-[600px]:gap-2">
+              <div className="flex flex-row align- gap-4 max-[600px]:flex-col max-[600px]:gap-2" key={`${message.id || message.createdAt}-${index}`}>
                  <div className="bg-gray-500 p-6 rounded-[50%] w-12 h-12 grid place-items-center [&_svg]:text-(--body) max-[600px]:w-10 max-[600px]:h-10">
               </div>
-              <div className="bg-white p-6 rounded-2xl drop-shadow-sm [&_time]:block [&_time]:mb-3.5 [&_time]:text-(--text) [&_time]:font-semibold [&_h2]:m-[0_0_16px] [&_h2]:text-(--body) [&_p]:text-(--body) [&_p]:leading-[1.4] [&_li]:text-(--body) [&_li]:leading-[1.4] [&_small]:text-(--text) [&_small]:leading-[1.4] [&_ol]:m-[16px_0] [&_ol]:pl-6 [&_small]:block" key={index}>
+              <div className="bg-white p-6 rounded-2xl drop-shadow-sm [&_time]:block [&_time]:mb-3.5 [&_time]:text-(--text) [&_time]:font-semibold [&_h2]:m-[0_0_16px] [&_h2]:text-(--body) [&_p]:text-(--body) [&_p]:leading-[1.4] [&_li]:text-(--body) [&_li]:leading-[1.4] [&_small]:text-(--text) [&_small]:leading-[1.4] [&_ol]:m-[16px_0] [&_ol]:pl-6 [&_small]:block">
                 {message.role === 'assistant' ? (
                   <>
-                    <time>{message.time}</time>
-                    {index === 0 ? (
-                      <>
-                        <h2>{message.content}</h2>
-                        <p>Your setup estimates 150 kWh a month and 500 liters of water a day.<br />Here are a few practical places to start:</p>
-                        <ol><li>Review the hours set for your highest-use appliances.</li><li>Run full laundry loads and check taps for leaks.</li><li>Add your monthly bills to see how close your estimates are.</li></ol>
-                        <small>AI-generated advice. Check before acting; savings are not guaranteed.</small>
-                      </>
-                    ) : <p>{message.content}</p>}
+                    <time>{new Date(message.createdAt).toLocaleString()}</time>
+                    <p>{message.content}</p>
+                    {message.role === 'assistant' ? <small>AI-generated advice. Check before acting; savings are not guaranteed.</small> : null}
                   </>
                 ) : <p>{message.content}</p>}
               </div>
@@ -68,6 +90,7 @@ export default function AdvisorPage() {
              
             ))}
           </div>
+          {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
           <form className="fixed bottom-8 rounded-2xl w-[min(840px,100%)] h-20 flex items-center gap-4 mt-8 [border:1px_solid_var(--border)] [background:white] p-[16px_24px] [&_input]:min-w-0 [&_input]:flex-1 [&_input]:[border:0] [&_input]:[outline:0] [&_input]:text-(--body) [&_input]:font-[Inter,sans-serif] [&_input]:font-medium [&_button]:w-12 [&_button]:h-12 [&_button]:grid [&_button]:place-items-center [&_button]:[border:0] [&_button]:rounded-2xl [&_button]:[background:var(--primary)] [&_button]:text-[white] [&_button]:cursor-pointer max-[600px]:gap-2 max-[600px]:p-[8px_12px] max-[600px]:[&_button]:w-12 max-[600px]:[&_button]:h-12 max-[600px]:[&_button]:flex-[0_0_auto]" onSubmit={send}>
             <input value={question} onChange={(event) => setQuestion(event.target.value)} placeholder="Ask about your home&apos;s consumption..." aria-label="Ask AI Advisor" />
             <button type="submit" aria-label="Send message"><Send size={20} /></button>

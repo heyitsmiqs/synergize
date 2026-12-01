@@ -8,28 +8,44 @@ import { useApp } from '../../context/AppContext'
 export default function OnboardingPage() {
   const navigate = useNavigate()
   const fileInputRef = useRef(null)
-  const { setTheme, setProfile, setOnboardingCompleted, addHome } = useApp()
+  const { setTheme, completeOnboarding, api, apiErrorMessage } = useApp()
   const [step, setStep] = useState(0)
   const [nickname, setNickname] = useState('')
   const [selectedTheme, setSelectedTheme] = useState('system')
   const [photoName, setPhotoName] = useState('')
+  const [photoFile, setPhotoFile] = useState(null)
   const [homeName, setHomeName] = useState('Family House')
   const [occupants, setOccupants] = useState(4)
   const [floorArea, setFloorArea] = useState(85)
   const [electricityEnabled, setElectricityEnabled] = useState(true)
   const [waterEnabled, setWaterEnabled] = useState(true)
+  const [electricityRate, setElectricityRate] = useState('')
+  const [waterRate, setWaterRate] = useState('')
+  const [error, setError] = useState('')
 
-  const finish = () => {
-    setProfile((current) => ({ ...current, nickname }))
-    setOnboardingCompleted(true)
-    const homeId = addHome({
-      name: homeName,
-      occupants: Number(occupants),
-      size: { value: Number(floorArea), unit: 'sqm' },
-      electricityEnabled,
-      waterEnabled,
-    })
-    navigate(`/app/h/${homeId}`)
+  const finish = async () => {
+    setError('')
+    try {
+      if (photoFile) {
+        const avatar = new FormData()
+        avatar.append('avatar', photoFile)
+        await api.post('/users/me/avatar', avatar)
+      }
+      const homeId = await completeOnboarding({
+        nickname,
+        home: {
+          name: homeName,
+          occupants: Number(occupants),
+          size: { value: Number(floorArea), unit: 'sqm' },
+          electricityEnabled,
+          waterEnabled,
+        },
+        rates: { electricity: electricityRate, water: waterRate },
+      })
+      navigate(`/app/h/${homeId}`)
+    } catch (requestError) {
+      setError(apiErrorMessage(requestError))
+    }
   }
 
   const chooseTheme = (theme) => {
@@ -78,14 +94,14 @@ export default function OnboardingPage() {
           <div className="max-[600px]:w-45 max-[600px]:h-45 w-78.25 h-78.25 grid place-items-center rounded-[50%] [background:radial-gradient(circle_at_30%_30%,#65b4c8,#203342_70%)] text-[white] font-bold max-[900px]:w-55 max-[900px]:h-55">{photoName ? photoName[0]?.toUpperCase() : ''}</div>
           <p>{photoName || 'No image selected yet'}</p>
           <button className="max-[600px]:w-[calc(100vw-24px)] w-150 h-16 [border:1px_solid_#e3e2e2] rounded-2xl [background:white] text-(--text) font-[Inter,sans-serif] font-medium cursor-pointer max-[900px]:w-full" type="button" onClick={() => fileInputRef.current?.click()}>
-            {photoName || 'Choose a file (max. 5MB)'}
+            {photoName || 'Choose a file (max. 2MB)'}
           </button>
           <input
             ref={fileInputRef}
             type="file"
             accept="image/jpeg,image/png,image/webp"
             hidden
-            onChange={(event) => setPhotoName(event.target.files?.[0]?.name || '')}
+            onChange={(event) => { setPhotoFile(event.target.files?.[0] || null); setPhotoName(event.target.files?.[0]?.name || '') }}
           />
           <div className="max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-8">
             <AppButton onClick={() => setStep(3)}>Continue</AppButton>
@@ -171,7 +187,7 @@ export default function OnboardingPage() {
                 </div>
                 <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-[2fr_1fr] gap-8 mt-6 [&_label]:grid [&_label]:gap-2 [&_label]:text-(--text) [&_input]:h-13.5 [&_input]:[border:1px_solid_var(--border)] [&_input]:rounded-xl [&_input]:[background:white] [&_input]:p-[0_13px] [&_input]:text-(--body) [&_input]:font-[Inter,sans-serif] [&_input]:font-medium [&_select]:h-13.5 [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-xl [&_select]:bg-white [&_select]:p-[0_13px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium max-[900px]:grid-cols-[1fr]">
                   <label><span>Provider</span><select><option>Other — enter own rates</option></select></label>
-                  <label><span>Rate (₱ / kWh)</span><input type="number" defaultValue="12.00" /></label>
+                  <label><span>Rate (₱ / kWh)</span><input type="number" min="0" step="0.01" placeholder="Enter your rate" value={electricityRate} onChange={(event) => setElectricityRate(event.target.value)} /></label>
                 </div>
               </article>
               <article>
@@ -181,7 +197,7 @@ export default function OnboardingPage() {
                 </div>
                 <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-[2fr_1fr] gap-8 mt-6 [&_label]:grid [&_label]:gap-2 [&_label]:text-(--text) [&_input]:h-13.5 [&_input]:[border:1px_solid_var(--border)] [&_input]:rounded-xl [&_input]:[background:white] [&_input]:p-[0_13px] [&_input]:text-(--body) [&_input]:font-[Inter,sans-serif] [&_input]:font-medium [&_select]:h-13.5 [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-xl [&_select]:bg-white [&_select]:p-[0_13px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium max-[900px]:grid-cols-[1fr]">
                   <label><span>Provider</span><select><option>Other — enter own rates</option></select></label>
-                  <label><span>Rate (₱ / m³)</span><input type="number" defaultValue="40.00" /></label>
+                  <label><span>Rate (₱ / m³)</span><input type="number" min="0" step="0.01" placeholder="Enter your rate" value={waterRate} onChange={(event) => setWaterRate(event.target.value)} /></label>
                 </div>
               </article>
             </div>
@@ -190,6 +206,7 @@ export default function OnboardingPage() {
             <AppButton onClick={finish}>Create home</AppButton>
             <button className="[border:0] [background:transparent] text-(--primary) font-[Inter,sans-serif] font-medium cursor-pointer" type="button" onClick={finish}>Skip for now</button>
           </div>
+          {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
         </section>
       ) : null}
     </main>

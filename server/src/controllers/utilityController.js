@@ -121,6 +121,12 @@ export async function upsertRate(req, res) {
   return res.json({ rate: { ...serializeDocument(rate), effectiveMonth: monthKey(rate.effectiveMonth) } })
 }
 
+export async function deleteRate(req, res) {
+  const result = await Rate.deleteOne({ _id: req.params.rateId, homeId: req.home._id })
+  if (!result.deletedCount) throw new HttpError(404, 'RATE_NOT_FOUND', 'Rate not found.')
+  return res.status(204).end()
+}
+
 export async function syncRates(req, res) {
   const type = req.body.type
   const providerId = type === 'electricity' ? req.home.electricityProviderId : req.home.waterProviderId

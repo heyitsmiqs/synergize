@@ -7,29 +7,41 @@ import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
 import PageHeader from '../../components/PageHeader'
 import { useApp } from '../../context/AppContext'
+import { useApiResource } from '../../api/hooks'
+
+function HomeEstimates({ home }) {
+  const { data: electricity } = useApiResource(`/homes/${home.id}/electricity/summary`, 'summary', null)
+  const { data: water } = useApiResource(`/homes/${home.id}/water/summary`, 'summary', null)
+  return (
+    <div className="grid grid-cols-[1fr_1fr] gap-8 [&_div]:grid [&_div]:gap-2 [&_strong]:text-(--body) [&_span]:text-(--text) max-[600px]:grid-cols-[minmax(0,1fr)]">
+      {home.electricityEnabled ? <div><strong className="text-2xl">{(electricity?.monthlyKwh || 0).toFixed(1)} kWh</strong><span>Est. electricity / month</span></div> : null}
+      {home.waterEnabled ? <div><strong className="text-2xl">{(water?.dailyLiters || 0).toFixed(0)} liters</strong><span>Est. water / day</span></div> : null}
+    </div>
+  )
+}
 
 export default function HomesPage() {
   const navigate = useNavigate()
-  const { homes, activeHomeId, setActiveHomeId, addHome } = useApp()
+  const { homes, activeHomeId, setActiveHomeId, addHome, apiErrorMessage } = useApp()
   const [showForm, setShowForm] = useState(false)
   const [name, setName] = useState('')
   const [occupants, setOccupants] = useState(1)
+  const [error, setError] = useState('')
 
   const openHome = (id) => {
     setActiveHomeId(id)
     navigate(`/app/h/${id}`)
   }
 
-  const createHome = (event) => {
+  const createHome = async (event) => {
     event.preventDefault()
-    const id = addHome({
-      name,
-      occupants: Number(occupants),
-      size: { value: 0, unit: 'sqm' },
-      electricityEnabled: true,
-      waterEnabled: true,
-    })
-    navigate(`/app/h/${id}`)
+    setError('')
+    try {
+      const id = await addHome({ name, occupants: Number(occupants), electricityEnabled: true, waterEnabled: true })
+      navigate(`/app/h/${id}`)
+    } catch (requestError) {
+      setError(apiErrorMessage(requestError))
+    }
   }
 
   return (
@@ -71,30 +83,24 @@ export default function HomesPage() {
                   required
                 />
                 <AppButton type="submit">Create home</AppButton>
+                {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
               </form>
             </AppCard>
           ) : null}
 
           <div className="max-[1200px]:gap-5 max-[600px]:grid-cols-[minmax(0,1fr)] grid grid-cols-2 gap-8 max-[900px]:grid-cols-[minmax(0,1fr)] max-[600px]:gap-4">
-            {homes.map((home, index) => (
+            {homes.map((home) => (
               <AppCard key={home.id} className="min-h-115.5 flex flex-col p-8 rounded-4xl [&_h2]:m-[40px_0_8px] [&_h2]:text-(--body) [&_h2]:tracking-[-1.8px] max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:min-h-0 max-[600px]:p-5 max-[600px]:[&_h2]:mt-6">
                 <div className="flex items-center justify-between text-(--body)">
                   <House size={28} />
-                  {index === 0 ? <span className="rounded-xl [background:var(--accent)] p-[8px_16px] text-(--body) font-semibold">Default home</span> : null}
+                  {home.id === activeHomeId ? <span className="rounded-xl [background:var(--accent)] p-[8px_16px] text-(--body) font-semibold">Default home</span> : null}
                 </div>
                 <h2>{home.name}</h2>
                 <p className="m-0 text-(--text)">
-                  {home.address || 'Quezon City'} · {home.occupants} occupants · {home.size?.value || 85} m²
+                  {home.address || 'Address not set'} · {home.occupants} occupants · {home.size?.value ? `${home.size.value} m²` : 'Size not set'}
                 </p>
                 <div className="h-px m-[32px_0] [background:var(--border)]" />
-                <div className="grid grid-cols-[1fr_1fr] gap-8 [&_div]:grid [&_div]:gap-2 [&_strong]:text-(--body) [&_span]:text-(--text) max-[600px]:grid-cols-[minmax(0,1fr)]">
-                  {home.electricityEnabled ? (
-                    <div><strong className="text-2xl">150 kWh</strong><span>Est. electricity / month</span></div>
-                  ) : null}
-                  {home.waterEnabled ? (
-                    <div><strong className="text-2xl">500 liters</strong><span>Est. water / day</span></div>
-                  ) : null}
-                </div>
+                <HomeEstimates home={home} />
                 <div className="flex items-center justify-between mt-auto">
                   <AppButton onClick={() => openHome(home.id)}>Open home</AppButton>
                   <button

@@ -7,43 +7,62 @@ import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
 import PageHeader from '../../components/PageHeader'
 import { useApp } from '../../context/AppContext'
+import { api, apiErrorMessage } from '../../api/axios'
+import { useApiResource } from '../../api/hooks'
 
-const initialAppliances = [
-  { id: 1, name: 'Air conditioner', qty: 1, watts: 750, hours: 4, days: 7, duty: 0.7, icon: Wind, monthly: 63.84 },
-  { id: 2, name: 'Refrigerator', qty: 1, watts: 90, hours: 24, days: 7, duty: 0.3, icon: Refrigerator, monthly: 26.27 },
-  { id: 3, name: 'Electric fan', qty: 2, watts: 50, hours: 8, days: 7, duty: 1, icon: Fan, monthly: 24.32 },
-  { id: 4, name: 'LED lights', qty: 8, watts: 10, hours: 5, days: 7, duty: 1, icon: Lightbulb, monthly: 12.16 },
-  { id: 5, name: 'Television', qty: 1, watts: 80, hours: 7, days: 7, duty: 1, icon: Tv, monthly: 9.73 },
-  { id: 6, name: 'Laptop', qty: 1, watts: 65, hours: 8, days: 7, duty: 1, icon: Laptop, monthly: 13.68 },
-]
+const iconByName = { 'Air conditioner': Wind, Refrigerator, 'Electric fan': Fan, Television: Tv, Laptop, 'LED lights': Lightbulb }
+const monthlyKwh = (item) => item.quantity * item.ratedWatts / 1000 * item.hoursPerDay * item.daysPerWeek / 7 * item.dutyCycle * (365 / 12)
 
 export default function AppliancesPage() {
   const { homeId } = useParams()
   const { homes } = useApp()
   const home = homes.find((item) => item.id === homeId)
-  const [appliances, setAppliances] = useState(initialAppliances)
+  const { data: appliances, setData: setAppliances, error: applianceError, reload: reloadAppliances } = useApiResource(`/homes/${homeId}/appliances`, 'appliances')
+  const { data: catalog } = useApiResource('/catalog/appliances', 'catalog')
   const [modal, setModal] = useState(null)
+  const [editingId, setEditingId] = useState(null)
   const [query, setQuery] = useState('')
   const [custom, setCustom] = useState(false)
+  const [error, setError] = useState('')
   const [form, setForm] = useState({
-    name: 'Air conditioner', category: 'Cooling', qty: 1, watts: 750, hours: 4, days: 7, duty: 0.7, preference: 'Evening',
+    name: 'Air conditioner', category: 'cooling', qty: 1, watts: 750, hours: 4, days: 7, duty: 0.7, preference: 'Evening', catalogId: '',
   })
 
   const openModal = (customEntry = false) => {
     setCustom(customEntry)
+    setEditingId(null)
+    setForm({ name: '', category: 'other', qty: 1, watts: 100, hours: 1, days: 7, duty: 1, preference: 'Evening', catalogId: '' })
     setModal(true)
   }
 
-  const submitModal = (event) => {
+  const submitModal = async (event) => {
     event.preventDefault()
-    setAppliances((current) => [
-      ...current,
-      { id: Date.now(), name: form.name, qty: Number(form.qty), watts: Number(form.watts), hours: Number(form.hours), days: Number(form.days), duty: Number(form.duty), icon: custom ? Fan : Wind, monthly: 12 },
-    ])
-    setModal(null)
+    setError('')
+    const payload = {
+      catalogId: custom ? null : form.catalogId || null,
+      name: form.name,
+      category: form.category,
+      quantity: Number(form.qty),
+      ratedWatts: Number(form.watts),
+      hoursPerDay: Number(form.hours),
+      daysPerWeek: Number(form.days),
+      dutyCycle: Number(form.duty),
+      preferences: { usageTime: form.preference },
+    }
+    try {
+      if (editingId) {
+        const { data } = await api.patch(`/homes/${homeId}/appliances/${editingId}`, payload)
+        setAppliances((current) => current.map((item) => item.id === editingId ? data.appliance : item))
+      } else {
+        await api.post(`/homes/${homeId}/appliances`, payload)
+        await reloadAppliances()
+      }
+      setModal(null)
+      setEditingId(null)
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
   }
 
-  const filteredCatalog = initialAppliances.filter((item) =>
+  const filteredCatalog = catalog.filter((item) =>
     item.name.toLowerCase().includes(query.toLowerCase()),
   )
 
@@ -62,7 +81,11 @@ export default function AppliancesPage() {
           <Link to={`/app/h/${homeId}/electricity/tips`}>Recommendations</Link>
         </nav>
         <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-3 gap-6 mt-4 max-[900px]:grid-cols-2">
-          {appliances.map(({ id, name, qty, watts, hours, days, icon: Icon, monthly }) => (
+          {appliances.map((item) => {
+            const { id, name, quantity: qty, ratedWatts: watts, hoursPerDay: hours, daysPerWeek: days } = item
+            const Icon = iconByName[name] || Fan
+            const monthly = monthlyKwh(item)
+            return (
             <AppCard className="min-h-96.25 rounded-4xl overflow-hidden [&_h2]:text-(--body) [&_h2]:mt-6 [&_h2]:mb-6 [&_dl]:grid [&_dl]:grid-cols-[repeat(4,1fr)] [&_dl]:gap-2 [&_dl_div]:grid [&_dl_div]:gap-1 [&_dt]:text-(--text) [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-(--body) [&_dd]:font-semibold" key={id}>
               <div className="h-45 w-full rounded-xl grid place-items-center [background:linear-gradient(135deg,#edf0f1_0%,#e1edf0_100%)] text-(--body)"><Icon size={58} strokeWidth={1.3} /></div>
               <h2>{name}</h2>
@@ -75,13 +98,15 @@ export default function AppliancesPage() {
               <div className="flex items-center justify-between m-[1em_0] [border-top:1px_solid_#edf0f1] pt-4 [&_strong]:text-(--body) [&_small]:text-(--text) [&_small]:font-medium [&_div]:flex [&_div]:gap-1 [&_button]:w-9 [&_button]:h-9 [&_button]:grid [&_button]:place-items-center [&_button]:[border:0] [&_button]:rounded-lg [&_button]:[background:transparent] [&_button]:text-(--primary) [&_button]:cursor-pointer">
                 <strong>{monthly.toFixed(2)} kWh <small>/ month</small></strong>
                 <div>
-                  <button type="button" aria-label={`Edit ${name}`}><Pencil size={18} /></button>
-                  <button type="button" aria-label={`Remove ${name}`} onClick={() => setAppliances((current) => current.filter((item) => item.id !== id))}><Trash2 size={18} /></button>
+                  <button type="button" aria-label={`Edit ${name}`} onClick={() => { setEditingId(id); setCustom(!item.catalogId); setForm({ name, category: item.category, qty, watts, hours, days, duty: item.dutyCycle, catalogId: item.catalogId || '', preference: item.preferences?.usageTime || 'Evening' }); setModal(true) }}><Pencil size={18} /></button>
+                  <button type="button" aria-label={`Remove ${name}`} onClick={async () => { try { await api.delete(`/homes/${homeId}/appliances/${id}`); setAppliances((current) => current.filter((entry) => entry.id !== id)) } catch (requestError) { setError(apiErrorMessage(requestError)) } }}><Trash2 size={18} /></button>
                 </div>
               </div>
             </AppCard>
-          ))}
+            )
+          })}
         </div>
+        {applianceError || error ? <p className="m-0 text-sm text-red-700" role="alert">{error || applianceError}</p> : null}
 
         {modal ? (
           <div className="fixed  z-20 inset-0 grid place-items-center [background:rgba(32,51,66,0.28)] [backdrop-filter:blur(2px)] p-6" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setModal(null)}>
@@ -97,16 +122,17 @@ export default function AppliancesPage() {
                     <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search appliances..." />
                   </label>
                   <div className="max-[900px]:grid-cols-2 max-[600px]:grid-cols-[1fr] grid grid-cols-3 gap-4 mt-6 [&_button]:min-h-37.5 [&_button]:flex [&_button]:flex-col [&_button]:items-start [&_button]:justify-between [&_button]:[border:1px_solid_var(--border)] [&_button]:rounded-2xl [&_button]:[background:white] [&_button]:p-6 [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer [&_button.active]:[border:2px_solid_var(--primary)] [&_button.active]:[background:#edf7f9]">
-                    {(query ? filteredCatalog : initialAppliances).slice(0, 6).map(({ id, name, icon: Icon }) => (
+                    {(query ? filteredCatalog : catalog).slice(0, 6).map((item) => {
+                      const Icon = iconByName[item.name] || Fan
+                      return (
                       <button
-                        type="button"
-                        key={id}
-                        className={form.name === name ? 'active' : ''}
-                        onClick={() => setForm((current) => ({ ...current, name }))}
+                        type="button" key={item.id}
+                        className={form.name === item.name ? 'active' : ''}
+                        onClick={() => { setCustom(false); setForm((current) => ({ ...current, catalogId: item.id, name: item.name, category: item.category, watts: item.defaultWatts, hours: item.defaultHoursPerDay, days: item.defaultDaysPerWeek, duty: item.defaultDutyCycle })) }}
                       >
-                        <Icon size={28} /><span>{name}</span>
+                        <Icon size={28} /><span>{item.name}</span>
                       </button>
-                    ))}
+                    )})}
                   </div>
                   <button type="button" className="w-full min-h-18.5 flex items-center gap-3 mt-4 [border:1.5px_dashed_#aebdc2] rounded-2xl [background:white] p-4 text-(--body) text-left cursor-pointer [&_span]:grid [&_span]:gap-1 [&_small]:text-(--text)" onClick={() => setCustom(true)}>
                     <Plus size={20} />
@@ -116,7 +142,7 @@ export default function AppliancesPage() {
                 <div className="grid [align-content:start] gap-4 p-[24px_32px]">
                   <FormField id="appliance-modal-name" label={custom ? 'Appliance name *' : 'Appliance name'} value={form.name} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} />
                   {custom ? (
-                    <label className="grid gap-2 text-(--text) font-medium [&_select]:h-14.5 [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-xl [&_select]:bg-white [&_select]:p-[0_12px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium"><span>Category</span><select value={form.category} onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))}><option>Cooling</option><option>Kitchen</option><option>Lighting</option><option>Other</option></select></label>
+                    <label className="grid gap-2 text-(--text) font-medium [&_select]:h-14.5 [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-xl [&_select]:bg-white [&_select]:p-[0_12px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium"><span>Category</span><select value={form.category} onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))}><option value="cooling">Cooling</option><option value="kitchen">Kitchen</option><option value="lighting">Lighting</option><option value="entertainment">Entertainment</option><option value="laundry">Laundry</option><option value="other">Other</option></select></label>
                   ) : null}
                   <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-[1fr_1fr] gap-4">
                     <FormField id="appliance-modal-qty" label="Quantity" type="number" min="1" value={form.qty} onChange={(event) => setForm((current) => ({ ...current, qty: event.target.value }))} />

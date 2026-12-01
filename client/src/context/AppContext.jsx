@@ -1,18 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { api, apiErrorMessage, setAccessToken } from '../api/axios'
 
 const AppContext = createContext(null)
-
-const initialHomes = [
-  {
-    id: 'family-house',
-    name: 'Family House',
-    occupants: 4,
-    size: { value: 120, unit: 'sqm' },
-    electricityEnabled: true,
-    waterEnabled: true,
-  },
-]
+let restoreSessionPromise = null
 
 function readStorage(key, fallback) {
   try {
@@ -24,122 +15,153 @@ function readStorage(key, fallback) {
 }
 
 export function AppProvider({ children }) {
-  const [authenticated, setAuthenticated] = useState(() =>
-    readStorage('synergize_authenticated', false),
-  )
-  const [emailVerified, setEmailVerified] = useState(() =>
-    readStorage('synergize_email_verified', false),
-  )
-  const [onboardingCompleted, setOnboardingCompleted] = useState(() =>
-    readStorage('synergize_onboarding_completed', false),
-  )
-  const [theme, setTheme] = useState(() =>
-    readStorage('synergize_theme', 'system'),
-  )
-  const [homes, setHomes] = useState(() =>
-    readStorage('synergize_homes', initialHomes),
-  )
-  const [activeHomeId, setActiveHomeId] = useState(() =>
-    readStorage('synergize_active_home', 'family-house'),
-  )
-  const [profile, setProfile] = useState(() =>
-    readStorage('synergize_profile', {
-      firstName: 'Juan',
-      middleName: '',
-      lastName: 'Dela Cruz',
-      suffix: '',
-      nickname: 'Juan',
-      email: 'juan.delacruz@gmail.com',
-      username: 'juandelacruz',
-    }),
-  )
-  const [registration, setRegistration] = useState(() =>
-    readStorage('synergize_registration', { step: 0, email: '' }),
-  )
+  const [authReady, setAuthReady] = useState(false)
+  const [authenticated, setAuthenticated] = useState(false)
+  const [onboardingCompleted, setOnboardingCompleted] = useState(false)
+  const [theme, setThemeState] = useState(() => readStorage('synergize_theme', 'system'))
+  const [homes, setHomes] = useState([])
+  const [activeHomeId, setActiveHomeId] = useState(() => readStorage('synergize_active_home', ''))
+  const [profile, setProfile] = useState({})
+  const [registration, setRegistration] = useState(() => readStorage('synergize_registration', { step: 0, email: '' }))
+
+  const applySession = useCallback(({ accessToken, user, homes: nextHomes }) => {
+    setAccessToken(accessToken)
+    setAuthenticated(true)
+    setProfile(user || {})
+    setOnboardingCompleted(Boolean(user?.onboardingCompleted))
+    setHomes(nextHomes || [])
+    setActiveHomeId((current) => {
+      const next = nextHomes || []
+      const defaultId = user?.defaultHomeId
+      return next.some((home) => home.id === defaultId) ? defaultId
+        : next.some((home) => home.id === current) ? current
+          : next[0]?.id || ''
+    })
+    if (user?.preferredTheme) setThemeState(user.preferredTheme)
+  }, [])
 
   useEffect(() => {
-    localStorage.setItem('synergize_authenticated', JSON.stringify(authenticated))
-  }, [authenticated])
-
-  useEffect(() => {
-    localStorage.setItem('synergize_email_verified', JSON.stringify(emailVerified))
-  }, [emailVerified])
-
-  useEffect(() => {
-    localStorage.setItem(
-      'synergize_onboarding_completed',
-      JSON.stringify(onboardingCompleted),
-    )
-  }, [onboardingCompleted])
+    let active = true
+    const restoreSession = async () => {
+      try {
+        restoreSessionPromise ||= (async () => {
+          const { data: tokenData } = await api.post('/auth/refresh')
+          setAccessToken(tokenData.accessToken)
+          const { data } = await api.get('/auth/me')
+          return { accessToken: tokenData.accessToken, ...data }
+        })().finally(() => { restoreSessionPromise = null })
+        const session = await restoreSessionPromise
+        if (active) applySession(session)
+      } catch {
+        setAccessToken(null)
+        if (active) {
+          setAuthenticated(false)
+          setProfile({})
+          setHomes([])
+        }
+      } finally {
+        if (active) setAuthReady(true)
+      }
+    }
+    const handleUnauthorized = () => {
+      setAuthenticated(false)
+      setProfile({})
+      setHomes([])
+      setAccessToken(null)
+    }
+    window.addEventListener('synergize:unauthorized', handleUnauthorized)
+    restoreSession()
+    return () => {
+      active = false
+      window.removeEventListener('synergize:unauthorized', handleUnauthorized)
+    }
+  }, [applySession])
 
   useEffect(() => {
     localStorage.setItem('synergize_theme', JSON.stringify(theme))
-    const isDark =
-      theme === 'dark' ||
-      (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    document.documentElement.classList.toggle('dark', isDark)
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const updateTheme = () => document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'system' && media.matches))
+    updateTheme()
+    media.addEventListener?.('change', updateTheme)
+    return () => media.removeEventListener?.('change', updateTheme)
   }, [theme])
 
-  useEffect(() => {
-    localStorage.setItem('synergize_homes', JSON.stringify(homes))
-  }, [homes])
+  useEffect(() => localStorage.setItem('synergize_active_home', JSON.stringify(activeHomeId)), [activeHomeId])
+  useEffect(() => localStorage.setItem('synergize_registration', JSON.stringify(registration)), [registration])
 
-  useEffect(() => {
-    localStorage.setItem('synergize_active_home', JSON.stringify(activeHomeId))
-  }, [activeHomeId])
+  const activeHome = useMemo(() => homes.find((home) => home.id === activeHomeId) || homes[0] || null, [activeHomeId, homes])
 
-  useEffect(() => {
-    localStorage.setItem('synergize_profile', JSON.stringify(profile))
-  }, [profile])
+  const login = useCallback(async (identifier, password, remember = false) => {
+    const { data } = await api.post('/auth/login', { identifier, password, remember })
+    applySession(data)
+    return data
+  }, [applySession])
 
-  useEffect(() => {
-    localStorage.setItem('synergize_registration', JSON.stringify(registration))
-  }, [registration])
+  const register = useCallback(async (account) => {
+    const { data } = await api.post('/auth/register', account)
+    return data
+  }, [])
 
-  const activeHome = useMemo(
-    () => homes.find((home) => home.id === activeHomeId) || homes[0] || null,
-    [activeHomeId, homes],
-  )
-
-  const login = () => {
-    setAuthenticated(true)
-  }
-
-  const logout = () => {
+  const logout = useCallback(async () => {
+    try { await api.post('/auth/logout') } catch { /* clear client session even if the API is unavailable */ }
+    setAccessToken(null)
     setAuthenticated(false)
-  }
+    setOnboardingCompleted(false)
+    setHomes([])
+    setProfile({})
+    setActiveHomeId('')
+    setRegistration({ step: 0, email: '' })
+  }, [])
 
-  const addHome = (home) => {
-    const id = home.name
-      .toLowerCase()
-      .trim()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '') || `home-${Date.now()}`
-    const next = { id, ...home }
-    setHomes((current) => [...current, next])
-    setActiveHomeId(id)
-    return id
-  }
+  const addHome = useCallback(async (home) => {
+    const { data } = await api.post('/homes', home)
+    const created = data.home
+    setHomes((current) => [...current, created])
+    setActiveHomeId(created.id)
+    return created.id
+  }, [])
 
-  const updateHome = (id, updates) => {
-    setHomes((current) =>
-      current.map((home) => (home.id === id ? { ...home, ...updates } : home)),
-    )
-  }
+  const updateHome = useCallback(async (id, updates) => {
+    const { data } = await api.patch(`/homes/${id}`, updates)
+    setHomes((current) => current.map((home) => home.id === id ? data.home : home))
+    return data.home
+  }, [])
 
-  const deleteHome = (id) => {
-    setHomes((current) => {
-      const next = current.filter((home) => home.id !== id)
-      if (activeHomeId === id) {
-        setActiveHomeId(next[0]?.id || '')
-      }
-      return next
-    })
-  }
+  const deleteHome = useCallback(async (id) => {
+    await api.delete(`/homes/${id}`)
+    const next = homes.filter((home) => home.id !== id)
+    setHomes(next)
+    if (activeHomeId === id) setActiveHomeId(next[0]?.id || '')
+  }, [activeHomeId, homes])
+
+  const saveProfile = useCallback(async (updates) => {
+    const { data } = await api.patch('/users/me', updates)
+    setProfile(data.user)
+    return data.user
+  }, [])
+
+  const setTheme = useCallback((nextTheme) => {
+    setThemeState(nextTheme)
+    if (authenticated) api.patch('/users/me', { preferredTheme: nextTheme }).then(({ data }) => setProfile(data.user)).catch(() => {})
+  }, [authenticated])
+
+  const completeOnboarding = useCallback(async ({ nickname, home, rates = {} }) => {
+    const { data: homeData } = await api.post('/homes', home)
+    const effectiveMonth = new Date().toISOString().slice(0, 7)
+    await Promise.all(Object.entries(rates).filter(([, value]) => value !== '' && Number(value) > 0).map(([type, value]) =>
+      api.put(`/homes/${homeData.home.id}/rates`, { type, effectiveMonth, ratePerUnit: Number(value) }),
+    ))
+    const { data } = await api.patch('/users/me', { nickname, onboardingCompleted: true, privacyAccepted: true })
+    setProfile(data.user)
+    setOnboardingCompleted(true)
+    setHomes((current) => [...current, homeData.home])
+    setActiveHomeId(homeData.home.id)
+    return homeData.home.id
+  }, [])
 
   const value = {
+    authReady,
     authenticated,
-    emailVerified,
     onboardingCompleted,
     theme,
     homes,
@@ -148,17 +170,21 @@ export function AppProvider({ children }) {
     profile,
     registration,
     setAuthenticated,
-    setEmailVerified,
     setOnboardingCompleted,
     setTheme,
     setActiveHomeId,
     setProfile,
     setRegistration,
     login,
+    register,
     logout,
     addHome,
     updateHome,
     deleteHome,
+    saveProfile,
+    completeOnboarding,
+    api,
+    apiErrorMessage,
   }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>
@@ -166,8 +192,6 @@ export function AppProvider({ children }) {
 
 export function useApp() {
   const context = useContext(AppContext)
-  if (!context) {
-    throw new Error('useApp must be used inside AppProvider')
-  }
+  if (!context) throw new Error('useApp must be used inside AppProvider')
   return context
 }

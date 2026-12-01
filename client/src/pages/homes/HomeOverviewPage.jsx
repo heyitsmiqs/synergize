@@ -16,19 +16,23 @@ import {
   YAxis,
 } from 'recharts'
 import { Link } from 'react-router-dom'
+import { useApiResource } from '../../api/hooks'
 
 export default function HomeOverviewPage() {
   const { homeId } = useParams()
   const { homes } = useApp()
   const home = homes.find((item) => item.id === homeId) || homes[0]
-
-  const chartData = [
-    { month: 'Jan', electricity: 1.8, water: 0.7 },
-    { month: 'Feb', electricity: 1.7, water: 0.68 },
-    { month: 'Mar', electricity: 1.75, water: 0.65 },
-    { month: 'Apr', electricity: 1.7, water: 0.66 },
-    { month: 'May', electricity: 1.68, water: 0.63 },
-  ]
+  const { data: electricity } = useApiResource(`/homes/${homeId}/electricity/summary`, 'summary', null)
+  const { data: water } = useApiResource(`/homes/${homeId}/water/summary`, 'summary', null)
+  const { data: bills } = useApiResource(`/homes/${homeId}/bills`, 'bills')
+  const months = [...new Set(bills.map((bill) => bill.billingMonth))].slice(0, 5).reverse()
+  const chartData = months.map((billingMonth) => ({
+    month: new Date(`${billingMonth}-01`).toLocaleString(undefined, { month: 'short' }),
+    electricity: bills.find((bill) => bill.billingMonth === billingMonth && bill.type === 'electricity')?.amountPhp || 0,
+    water: bills.find((bill) => bill.billingMonth === billingMonth && bill.type === 'water')?.amountPhp || 0,
+  }))
+  const money = (value) => value == null ? 'Not available' : `₱${Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  const estimatedTotal = (electricity?.estimatedBillPhp || 0) + (water?.estimatedBillPhp || 0)
 
   return (
     <AppShell homeId={homeId} homeName={home?.name}>
@@ -43,7 +47,7 @@ export default function HomeOverviewPage() {
           {home?.electricityEnabled ? (
             <MetricCard
               eyebrow="Monthly electricity"
-              value="150 kWh"
+              value={`${(electricity?.monthlyKwh || 0).toFixed(1)} kWh`}
               description="Est. electricity / month"
               icon={Zap}
             />
@@ -51,14 +55,14 @@ export default function HomeOverviewPage() {
           {home?.waterEnabled ? (
             <MetricCard
               eyebrow="Daily water"
-              value="500 liters"
+              value={`${(water?.dailyLiters || 0).toFixed(0)} liters`}
               description="Est. water consumption / day"
               icon={Droplet}
             />
           ) : null}
           <MetricCard
             eyebrow="Estimated monthly bill"
-            value="₱2,408.00"
+            value={money((electricity?.estimatedBillPhp == null && water?.estimatedBillPhp == null) ? null : estimatedTotal)}
             description="Combined electricity & water"
             icon={ReceiptText}
           />
@@ -69,7 +73,7 @@ export default function HomeOverviewPage() {
           <div className="flex justify-between gap-6 [&_h2]:m-0 [&_h2]:text-(--body) [&_h2]:tracking-[-1.2px] [&_p]:m-[6px_0_0] [&_p]:text-(--text)">
             <div>
               <h2>Your utility costs</h2>
-              <p>Actual bills · Jan–May 2026</p>
+              <p>Actual monthly bills</p>
             </div>
             <div className="flex items-center gap-4 text-(--text) [&_span]:flex [&_span]:items-center [&_span]:gap-2 [&_i]:w-3.25 [&_i]:h-3 [&_i]:block [&_i]:rounded-[3px]">
               <span><i className="[background:var(--secondary)]" /> Electricity</span>
@@ -92,8 +96,8 @@ export default function HomeOverviewPage() {
 
         <AppCard className="min-h-98.5 h-full p-8 [&_h2]:m-0 [&_h2]:text-(--body) [&_h2]:tracking-[-1.2px] flex flex-col items-start justify-start [&_strong]:m-[20px_0_8px] [&_strong]:text-(--body) gap-2">
           <h2>{home?.name}</h2>
-          <p className="m-[6px_0_0] text-(--text)">Latest actual bill · May 2026</p>
-          <strong className="text-5xl pb-32">₱2,444.00</strong>
+          <p className="m-[6px_0_0] text-(--text)">Latest actual bill</p>
+          <strong className="text-5xl pb-32">{money((electricity?.latestBill?.amountPhp || 0) + (water?.latestBill?.amountPhp || 0) || null)}</strong>
           <Link to={`/app/h/${homeId}/history`} className="text-(--primary)">
             <AppButton className="w-full min-h-15.75">
               + Add a monthly bill

@@ -1,16 +1,25 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
+import { useApp } from '../../context/AppContext'
 
 export default function ForgotPasswordPage() {
-  const navigate = useNavigate()
+  const { api, apiErrorMessage } = useApp()
   const [submitted, setSubmitted] = useState(false)
+  const [identifier, setIdentifier] = useState('')
+  const [error, setError] = useState('')
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    setSubmitted(true)
+    setError('')
+    try {
+      await api.post('/auth/forgot-password', { identifier })
+      setSubmitted(true)
+    } catch (requestError) {
+      setError(apiErrorMessage(requestError))
+    }
   }
 
   return (
@@ -27,14 +36,11 @@ export default function ForgotPasswordPage() {
         </header>
         {!submitted ? (
           <form id="forgot-form" onSubmit={handleSubmit}>
-            <FormField id="forgot-account" label="Username or email" placeholder="Enter your username or email" required />
+            <FormField id="forgot-account" label="Username or email" placeholder="Enter your username or email" value={identifier} onChange={(event) => setIdentifier(event.target.value)} required />
           </form>
         ) : null}
-        {submitted ? (
-          <AppButton onClick={() => navigate('/reset-password')}>Continue</AppButton>
-        ) : (
-          <AppButton type="submit" form="forgot-form">Send reset link</AppButton>
-        )}
+        {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
+        {!submitted ? <AppButton type="submit" form="forgot-form">Send reset link</AppButton> : null}
       </section>
     </main>
   )

@@ -7,9 +7,9 @@ import { useApp } from '../../context/AppContext'
 
 const steps = [
   { path: '/register', requiredStage: 0 },
-  { path: '/register/basic-information', requiredStage: 2 },
-  { path: '/register/personal-details', requiredStage: 3 },
-  { path: '/register/credentials', requiredStage: 4 },
+  { path: '/register/basic-information', requiredStage: 1 },
+  { path: '/register/personal-details', requiredStage: 2 },
+  { path: '/register/credentials', requiredStage: 3 },
 ]
 
 const stepCopy = [
@@ -25,11 +25,11 @@ export default function RegisterPage() {
   const {
     authenticated,
     registration,
-    setAuthenticated,
-    setEmailVerified,
-    setOnboardingCompleted,
-    setProfile,
     setRegistration,
+    register,
+    login,
+    api,
+    apiErrorMessage,
   } = useApp()
   const step = Math.max(0, steps.findIndex(({ path }) => path === location.pathname))
   const [form, setForm] = useState(() => ({
@@ -55,12 +55,10 @@ export default function RegisterPage() {
     const destination = registration.step < 1
       ? '/register'
       : registration.step < 2
-        ? '/verify-email/pending'
+        ? '/register/basic-information'
         : registration.step < 3
-          ? '/register/basic-information'
-          : registration.step < 4
-            ? '/register/personal-details'
-            : '/register/credentials'
+          ? '/register/personal-details'
+          : '/register/credentials'
     return <Navigate to={destination} replace />
   }
 
@@ -73,25 +71,24 @@ export default function RegisterPage() {
     }
   }
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
     setError('')
 
     if (step === 0) {
       setRegistration({ step: 1, email: form.email })
-      setEmailVerified(false)
-      navigate('/verify-email/pending')
+      navigate('/register/basic-information')
       return
     }
 
     if (step === 1) {
-      setRegistration((current) => ({ ...current, firstName: form.firstName, middleName: form.middleName, lastName: form.lastName, suffix: form.suffix, step: 3 }))
+      setRegistration((current) => ({ ...current, firstName: form.firstName, middleName: form.middleName, lastName: form.lastName, suffix: form.suffix, step: 2 }))
       navigate('/register/personal-details')
       return
     }
 
     if (step === 2) {
-      setRegistration((current) => ({ ...current, gender: form.gender, birthdate: form.birthdate, address: form.address, step: 4 }))
+      setRegistration((current) => ({ ...current, gender: form.gender, birthdate: form.birthdate, address: form.address, step: 3 }))
       navigate('/register/credentials')
       return
     }
@@ -101,23 +98,34 @@ export default function RegisterPage() {
       return
     }
 
-    const accountDetails = {
+    const account = {
       email: registration.email,
-      firstName: registration.firstName,
-      middleName: registration.middleName,
-      lastName: registration.lastName,
-      suffix: registration.suffix,
-      gender: registration.gender,
-      birthdate: registration.birthdate,
-      address: registration.address,
       username: form.username,
+      password: form.password,
+      firstName: registration.firstName,
+      middleName: registration.middleName || '',
+      lastName: registration.lastName,
+      suffix: registration.suffix || '',
+      gender: registration.gender || undefined,
+      birthdate: registration.birthdate || undefined,
+      address: registration.address || '',
+      privacyAccepted: false,
     }
-    setRegistration((current) => ({ ...current, username: form.username, step: 5, privacyAccepted: false }))
-    setProfile((current) => ({ ...current, ...accountDetails }))
-    setAuthenticated(true)
-    setEmailVerified(true)
-    setOnboardingCompleted(false)
-    navigate('/privacy')
+    try {
+      const result = await register(account)
+      if (result.debugVerificationUrl) {
+        const token = new URL(result.debugVerificationUrl).searchParams.get('token')
+        await api.post('/auth/verify-email', { token })
+        await login(account.email, account.password, false)
+        setRegistration({ step: 5, email: account.email, username: account.username, privacyAccepted: false })
+        navigate('/privacy')
+      } else {
+        setRegistration({ step: 1, email: account.email })
+        navigate('/verify-email/pending')
+      }
+    } catch (requestError) {
+      setError(apiErrorMessage(requestError))
+    }
   }
 
   const [title, description] = stepCopy[step]

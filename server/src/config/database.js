@@ -1,5 +1,4 @@
 import mongoose from 'mongoose'
-import { config } from './env.js'
 
 let connectionPromise
 
@@ -7,9 +6,10 @@ export async function connectToDatabase() {
   if (mongoose.connection.readyState === 1) return mongoose.connection
   if (connectionPromise) return connectionPromise
 
-  connectionPromise = mongoose.connect(config.MONGODB_URI, {
-    serverSelectionTimeoutMS: config.MONGODB_SERVER_SELECTION_TIMEOUT_MS,
-    autoIndex: config.NODE_ENV !== 'production',
+  connectionPromise = mongoose.connect(process.env.MONGODB_URI, { 
+    dbName: process.env.DB_NAME,
+    serverSelectionTimeoutMS: process.env.MONGODB_SERVER_SELECTION_TIMEOUT_MS,
+    autoIndex: process.env.NODE_ENV !== 'production',
   })
 
   try {
@@ -18,6 +18,7 @@ export async function connectToDatabase() {
     return mongoose.connection
   } catch (error) {
     connectionPromise = undefined
+    console.dir(error)
     throw error
   }
 }
