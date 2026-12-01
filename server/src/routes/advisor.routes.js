@@ -1,13 +1,21 @@
 import { Router } from 'express'
-import { endpoint } from '../controllers/apiController.js'
-import { requireAuth } from '../middleware/requireAuth.js'
+import rateLimit from 'express-rate-limit'
+import * as advisor from '../controllers/advisorController.js'
+import { requireAuth, requireHomeAccess } from '../middleware/requireAuth.js'
 import { validateRequest } from '../middleware/validateRequest.js'
 import { advisorMessageBody, idParams } from './schemas.js'
 
 const router = Router()
-router.use(requireAuth)
+const advisorLimiter = rateLimit({
+  windowMs: 60 * 60_000,
+  limit: 20,
+  keyGenerator: (req) => String(req.user._id),
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: { code: 'RATE_LIMITED', message: 'The hourly AI Advisor limit has been reached. Try again later.' } },
+})
 
-router.get('/homes/:homeId/advisor/conversations', validateRequest({ params: idParams }), endpoint('advisor.listConversations'))
-router.post('/homes/:homeId/advisor/messages', validateRequest({ params: idParams, body: advisorMessageBody }), endpoint('advisor.sendMessage'))
+router.get('/homes/:homeId/advisor/conversations', requireAuth, validateRequest({ params: idParams }), requireHomeAccess, advisor.listConversations)
+router.post('/homes/:homeId/advisor/messages', requireAuth, validateRequest({ params: idParams, body: advisorMessageBody }), requireHomeAccess, advisorLimiter, advisor.sendMessage)
 
 export default router

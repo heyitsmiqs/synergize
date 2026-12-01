@@ -4,10 +4,12 @@ import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
 import apiRoutes from './routes/index.js'
 import { errorHandler, notFoundHandler } from './middleware/routeErrors.js'
+import { config } from './config/env.js'
 
 const app = express()
+if (config.NODE_ENV === 'production') app.set('trust proxy', 1)
 app.use(helmet())
-app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }))
+app.use(cors({ origin: config.CLIENT_URL, credentials: true }))
 app.use(express.json({ limit: '1mb' }))
 app.use(cookieParser())
 

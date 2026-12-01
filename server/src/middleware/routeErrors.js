@@ -23,6 +23,16 @@ export function errorHandler(error, _req, res, next) {
     return res.status(413).json({ error: { code: 'PAYLOAD_TOO_LARGE', message: 'The request body is too large.' } })
   }
 
+  if (error?.name === 'MulterError') {
+    const tooLarge = error.code === 'LIMIT_FILE_SIZE'
+    return res.status(tooLarge ? 413 : 400).json({
+      error: {
+        code: tooLarge ? 'PAYLOAD_TOO_LARGE' : 'INVALID_UPLOAD',
+        message: tooLarge ? 'Profile images must be 2 MB or smaller.' : 'The upload could not be processed.',
+      },
+    })
+  }
+
   if (error instanceof HttpError) {
     return res.status(error.status).json({
       error: {
@@ -42,6 +52,10 @@ export function errorHandler(error, _req, res, next) {
 
   if (error?.code === 11000) {
     return res.status(409).json({ error: { code: 'CONFLICT', message: 'A record with that value already exists.' } })
+  }
+
+  if (error?.name === 'CastError') {
+    return res.status(400).json({ error: { code: 'INVALID_ID', message: 'A supplied record id is invalid.' } })
   }
 
   console.error('Unhandled API error:', error?.name || 'Error')

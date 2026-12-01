@@ -1,15 +1,14 @@
 import { Router } from 'express'
-import { endpoint } from '../controllers/apiController.js'
-import { requireAuth } from '../middleware/requireAuth.js'
+import * as bills from '../controllers/historyController.js'
+import { requireAuth, requireHomeAccess } from '../middleware/requireAuth.js'
 import { validateRequest } from '../middleware/validateRequest.js'
 import { billBody, billPatchBody, idParams, recordParams, utilityQuery } from './schemas.js'
 
 const router = Router()
-router.use(requireAuth)
 
-router.get('/homes/:homeId/bills', validateRequest({ params: idParams, query: utilityQuery }), endpoint('bills.list'))
-router.post('/homes/:homeId/bills', validateRequest({ params: idParams, body: billBody }), endpoint('bills.create'))
-router.patch('/bills/:billId', validateRequest({ params: recordParams('billId'), body: billPatchBody }), endpoint('bills.update'))
-router.delete('/bills/:billId', validateRequest({ params: recordParams('billId') }), endpoint('bills.delete'))
+router.get('/homes/:homeId/bills', requireAuth, validateRequest({ params: idParams, query: utilityQuery }), requireHomeAccess, bills.listBills)
+router.post('/homes/:homeId/bills', requireAuth, validateRequest({ params: idParams, body: billBody }), requireHomeAccess, bills.createBill)
+router.patch('/bills/:billId', requireAuth, validateRequest({ params: recordParams('billId'), body: billPatchBody }), bills.updateBill)
+router.delete('/bills/:billId', requireAuth, validateRequest({ params: recordParams('billId') }), bills.deleteBill)
 
 export default router

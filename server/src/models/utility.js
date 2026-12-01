@@ -16,14 +16,14 @@ const settingFieldSchema = new Schema({
 }, { _id: false })
 
 const imageSchema = new Schema({
-  url: { type: String, required: true, trim: true },
+  url: { type: String, trim: true, default: '' },
   publicId: { type: String, trim: true, default: '' },
 }, { _id: false })
 
 const applianceCatalogSchema = new Schema({
   name: { type: String, required: true, trim: true, maxlength: 120 },
   category: { type: String, enum: ['cooling', 'kitchen', 'lighting', 'entertainment', 'laundry', 'other'], required: true },
-  image: { type: imageSchema, required: true },
+  image: { type: imageSchema, default: () => ({}) },
   defaultWatts: { type: Number, required: true, min: 0 },
   defaultHoursPerDay: { type: Number, required: true, min: 0, max: 24 },
   defaultDaysPerWeek: { type: Number, required: true, min: 0, max: 7 },

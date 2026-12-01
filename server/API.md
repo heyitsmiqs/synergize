@@ -2,7 +2,7 @@
 
 Base URL: `http://localhost:5000/api`
 
-Phase 2 establishes the route groups, input schemas, validation responses, and controller entry points. Protected routes are intentionally closed until the session models and backend behavior are completed in later phases; the current scaffolds return `501 ENDPOINT_NOT_READY` rather than accepting unauthenticated access.
+The API uses bearer access tokens for protected routes and rotates the HTTP-only refresh cookie at `/auth/refresh`. Home data routes check membership before reading or changing home-scoped records. Request validation failures return `400 VALIDATION_ERROR` with field-level details.
 
 ## Auth
 
@@ -23,6 +23,7 @@ Phase 2 establishes the route groups, input schemas, validation responses, and c
 | Method | Path | Purpose |
 | --- | --- | --- |
 | PATCH | `/users/me` | Update profile, theme, or onboarding state |
+| PATCH | `/users/me/email` | Request email change verification |
 | PATCH | `/users/me/password` | Change password |
 | POST | `/users/me/avatar` | Upload a profile image |
 | DELETE | `/users/me` | Delete an account |

@@ -1,15 +1,17 @@
 import { Router } from 'express'
-import { endpoint } from '../controllers/apiController.js'
+import * as users from '../controllers/userController.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import { validateRequest } from '../middleware/validateRequest.js'
-import { deleteAccountBody, passwordChangeBody, profileBody } from './schemas.js'
+import { avatarUpload } from '../middleware/avatarUpload.js'
+import { deleteAccountBody, emailChangeBody, passwordChangeBody, profileBody } from './schemas.js'
 
 const router = Router()
 
 router.use(requireAuth)
-router.patch('/me', validateRequest({ body: profileBody }), endpoint('users.updateProfile'))
-router.patch('/me/password', validateRequest({ body: passwordChangeBody }), endpoint('users.changePassword'))
-router.post('/me/avatar', endpoint('users.uploadAvatar'))
-router.delete('/me', validateRequest({ body: deleteAccountBody }), endpoint('users.deleteAccount'))
+router.patch('/me', validateRequest({ body: profileBody }), users.updateProfile)
+router.patch('/me/email', validateRequest({ body: emailChangeBody }), users.requestEmailChange)
+router.patch('/me/password', validateRequest({ body: passwordChangeBody }), users.changePassword)
+router.post('/me/avatar', avatarUpload, users.uploadProfileAvatar)
+router.delete('/me', validateRequest({ body: deleteAccountBody }), users.deleteAccount)
 
 export default router

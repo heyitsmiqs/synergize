@@ -13,9 +13,16 @@ const preferencesSchema = new Schema({
   notes: { type: String, trim: true, maxlength: 1000, default: '' },
 }, { _id: false })
 
+const memberSchema = new Schema({
+  userId: { type: objectId, ref: 'User', required: true },
+  invitedById: { type: objectId, ref: 'User', required: true },
+  joinedAt: { type: Date, default: Date.now },
+}, { _id: false })
+
 const homeSchema = new Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },
   ownerId: { type: objectId, ref: 'User', required: true },
+  members: { type: [memberSchema], default: [] },
   occupants: { type: Number, required: true, min: 1, max: 100, validate: Number.isInteger },
   size: {
     value: { type: Number, min: 0, default: null },
@@ -29,6 +36,7 @@ const homeSchema = new Schema({
   preferences: { type: preferencesSchema, default: () => ({}) },
 }, opts('homes'))
 homeSchema.index({ ownerId: 1 })
+homeSchema.index({ 'members.userId': 1 })
 
 const providerSchema = new Schema({
   name: { type: String, required: true, trim: true, maxlength: 100 },

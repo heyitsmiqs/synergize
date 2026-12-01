@@ -50,6 +50,7 @@ export const profileBody = z.object({
 
 export const passwordChangeBody = z.object({ currentPassword: z.string().min(1), newPassword: password })
 export const deleteAccountBody = z.object({ password: z.string().min(1) })
+export const emailChangeBody = z.object({ email: z.string().email().max(254) })
 
 export const homeBody = z.object({
   name: z.string().trim().min(1).max(100),
@@ -64,20 +65,30 @@ export const homeBody = z.object({
 })
 export const homePatchBody = homeBody.partial().refine((value) => Object.keys(value).length > 0)
 
-export const applianceBody = z.object({
+const applianceFields = {
   catalogId: objectId.nullable().optional(),
-  name: z.string().trim().min(1).max(100),
-  category: z.enum(['cooling', 'kitchen', 'lighting', 'entertainment', 'laundry', 'other']),
+  name: z.string().trim().min(1).max(100).optional(),
+  category: z.enum(['cooling', 'kitchen', 'lighting', 'entertainment', 'laundry', 'other']).optional(),
   imageUrl: z.string().url().optional().or(z.literal('')),
   quantity: z.coerce.number().int().min(1).max(1000),
-  ratedWatts: positiveNumber.max(100000),
-  hoursPerDay: z.coerce.number().min(0).max(24),
-  daysPerWeek: z.coerce.number().min(0).max(7),
+  ratedWatts: positiveNumber.max(100000).optional(),
+  hoursPerDay: z.coerce.number().min(0).max(24).optional(),
+  daysPerWeek: z.coerce.number().min(0).max(7).optional(),
   dutyCycle: z.coerce.number().min(0).max(1).default(1),
   settings: z.record(z.string(), z.unknown()).optional().default({}),
   preferences: z.record(z.string(), z.unknown()).optional().default({}),
+}
+export const applianceBody = z.object(applianceFields).superRefine((value, context) => {
+  if (value.catalogId) return
+  for (const field of ['name', 'category', 'ratedWatts', 'hoursPerDay', 'daysPerWeek']) {
+    if (value[field] === undefined) {
+      context.addIssue({ code: 'custom', path: [field], message: 'This field is required for a custom appliance.' })
+    }
+  }
 })
-export const appliancePatchBody = applianceBody.partial().refine((value) => Object.keys(value).length > 0)
+export const appliancePatchBody = z.object({ ...applianceFields, quantity: applianceFields.quantity.optional() })
+  .partial()
+  .refine((value) => Object.keys(value).length > 0)
 
 export const waterActivityBody = z.object({
   type: z.enum(['shower', 'toilet', 'laundry', 'dishwashing', 'cooking_drinking', 'garden', 'cleaning', 'vehicle', 'other']),

@@ -1,6 +1,7 @@
 import { config } from './config/env.js'
 import { connectToDatabase, disconnectFromDatabase } from './config/database.js'
 import app from './app.js'
+import './models/index.js'
 
 async function startServer() {
   await connectToDatabase()

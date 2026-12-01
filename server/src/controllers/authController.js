@@ -1,0 +1,263 @@
+import bcrypt from 'bcrypt'
+import jwt from 'jsonwebtoken'
+import { timingSafeEqual } from 'node:crypto'
+import { AuthToken, Home, Session, User } from '../models/index.js'
+import { config } from '../config/env.js'
+import { HttpError } from '../middleware/routeErrors.js'
+import { sendActionEmail } from '../services/email.js'
+import { createOpaqueToken, hashToken, signAccessToken, signRefreshToken } from '../utils/tokens.js'
+import { serializeDocument, serializeUser } from '../utils/serialization.js'
+
+const refreshCookieName = 'refreshToken'
+const refreshCookieOptions = {
+  httpOnly: true,
+  secure: config.NODE_ENV === 'production',
+  sameSite: 'lax',
+  path: '/api/auth',
+}
+
+function setRefreshCookie(res, token, session) {
+  const options = { ...refreshCookieOptions }
+  if (session.persistent) {
+    options.maxAge = Math.max(0, session.expiresAt.getTime() - Date.now())
+  }
+  res.cookie(refreshCookieName, token, options)
+}
+
+function clearRefreshCookie(res) {
+  res.clearCookie(refreshCookieName, refreshCookieOptions)
+}
+
+async function createActionToken({ userId, type, email, urlPath, subject, heading, message, actionLabel, newEmail }) {
+  await AuthToken.deleteMany({ userId, type })
+  const token = createOpaqueToken()
+  const expiresAt = new Date(Date.now() + (type === 'reset_password' ? 60 : 24 * 60) * 60 * 1000)
+  await AuthToken.create({ userId, type, tokenHash: hashToken(token), expiresAt, newEmail })
+  const actionUrl = `${config.CLIENT_URL.replace(/\/$/, '')}${urlPath}?token=${token}`
+  return sendActionEmail({ to: email, subject, heading, message, actionLabel, actionUrl })
+}
+
+export async function register(req, res) {
+  const body = req.body
+  const user = await User.create({
+    email: body.email,
+    username: body.username,
+    passwordHash: await bcrypt.hash(body.password, 12),
+    firstName: body.firstName,
+    middleName: body.middleName,
+    lastName: body.lastName,
+    suffix: body.suffix,
+    gender: body.gender,
+    birthdate: body.birthdate,
+    address: body.address,
+    privacyAcceptedAt: new Date(),
+  })
+
+  const emailResult = await createActionToken({
+    userId: user._id,
+    type: 'verify_email',
+    email: user.email,
+    urlPath: '/verify-email',
+    subject: 'Verify your Synergize email',
+    heading: 'Verify your email address',
+    message: 'Confirm your email address to finish creating your Synergize account.',
+    actionLabel: 'Verify email',
+  })
+
+  return res.status(201).json({
+    message: 'Check your email for a verification link.',
+    email: user.email,
+    ...(emailResult.debugUrl ? { debugVerificationUrl: emailResult.debugUrl } : {}),
+  })
+}
+
+export async function verifyEmail(req, res) {
+  const authToken = await AuthToken.findOne({
+    type: { $in: ['verify_email', 'change_email'] },
+    tokenHash: hashToken(req.body.token),
+    usedAt: null,
+    expiresAt: { $gt: new Date() },
+  })
+  if (!authToken) throw new HttpError(400, 'INVALID_TOKEN', 'This verification link is invalid or expired.')
+
+  const user = await User.findById(authToken.userId)
+  if (!user) throw new HttpError(400, 'INVALID_TOKEN', 'This verification link is invalid or expired.')
+  if (authToken.type === 'change_email') {
+    const duplicate = await User.exists({ email: authToken.newEmail, _id: { $ne: user._id } })
+    if (duplicate) throw new HttpError(409, 'EMAIL_IN_USE', 'That email address is already in use.')
+    user.email = authToken.newEmail
+    user.pendingEmail = null
+  } else {
+    user.emailVerified = true
+    user.emailVerifiedAt = new Date()
+  }
+  await user.save()
+  authToken.usedAt = new Date()
+  await authToken.save()
+
+  return res.json({ message: 'Your email is verified.', user: serializeUser(user) })
+}
+
+export async function resendVerification(req, res) {
+  const identifier = req.body.identifier.toLowerCase()
+  const user = await User.findOne({ $or: [{ email: identifier }, { username: identifier }] })
+  if (user && !user.emailVerified) {
+    const recent = await AuthToken.exists({ userId: user._id, type: 'verify_email', createdAt: { $gt: new Date(Date.now() - 60_000) } })
+    if (!recent) {
+      await createActionToken({
+        userId: user._id,
+        type: 'verify_email',
+        email: user.email,
+        urlPath: '/verify-email',
+        subject: 'Verify your Synergize email',
+        heading: 'Verify your email address',
+        message: 'Use this link to verify your Synergize account.',
+        actionLabel: 'Verify email',
+      })
+    }
+  }
+  return res.json({ message: 'If the account needs verification, a link will be sent shortly.' })
+}
+
+export async function login(req, res) {
+  const identifier = req.body.identifier.toLowerCase()
+  const user = await User.findOne({ $or: [{ username: identifier }, { email: identifier }] }).select('+passwordHash')
+  if (!user) throw new HttpError(401, 'INVALID_CREDENTIALS', 'Incorrect credentials.')
+  if (user.lockUntil && user.lockUntil > new Date()) {
+    throw new HttpError(423, 'ACCOUNT_LOCKED', 'This account is temporarily locked. Try again later.')
+  }
+
+  const passwordMatches = await bcrypt.compare(req.body.password, user.passwordHash)
+  if (!passwordMatches) {
+    const failedLoginAttempts = user.failedLoginAttempts + 1
+    user.failedLoginAttempts = failedLoginAttempts >= 5 ? 0 : failedLoginAttempts
+    user.lockUntil = failedLoginAttempts >= 5 ? new Date(Date.now() + 15 * 60_000) : null
+    await user.save()
+    throw new HttpError(401, 'INVALID_CREDENTIALS', 'Incorrect credentials.')
+  }
+  if (!user.emailVerified) throw new HttpError(403, 'EMAIL_NOT_VERIFIED', 'Verify your email before signing in.')
+
+  user.failedLoginAttempts = 0
+  user.lockUntil = null
+  await user.save()
+  const persistent = req.body.remember
+  const expiresAt = new Date(Date.now() + (persistent
+    ? config.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60_000
+    : config.SESSION_TTL_HOURS * 60 * 60_000))
+  const session = await Session.create({
+    userId: user._id,
+    tokenHash: 'pending',
+    persistent,
+    userAgent: req.get('user-agent') || '',
+    expiresAt,
+  })
+  const refreshToken = signRefreshToken(user._id, session._id, persistent)
+  session.tokenHash = hashToken(refreshToken)
+  await session.save()
+  setRefreshCookie(res, refreshToken, session)
+
+  const homes = await Home.find({ $or: [{ ownerId: user._id }, { 'members.userId': user._id }] }).sort({ createdAt: 1 })
+  return res.json({
+    accessToken: signAccessToken(user._id, session._id),
+    user: serializeUser(user),
+    homes: homes.map(serializeDocument),
+  })
+}
+
+export async function refresh(req, res) {
+  const rawToken = req.cookies?.[refreshCookieName]
+  if (!rawToken) throw new HttpError(401, 'UNAUTHENTICATED', 'Sign in to continue.')
+  let claims
+  try {
+    claims = jwt.verify(rawToken, config.JWT_REFRESH_SECRET)
+  } catch {
+    clearRefreshCookie(res)
+    throw new HttpError(401, 'UNAUTHENTICATED', 'Sign in to continue.')
+  }
+  if (claims.typ !== 'refresh' || !claims.sid || !claims.sub) {
+    clearRefreshCookie(res)
+    throw new HttpError(401, 'UNAUTHENTICATED', 'Sign in to continue.')
+  }
+
+  const session = await Session.findOne({ _id: claims.sid, userId: claims.sub, expiresAt: { $gt: new Date() } }).select('+tokenHash')
+  const submittedHash = Buffer.from(hashToken(rawToken), 'hex')
+  const storedHash = session?.tokenHash ? Buffer.from(session.tokenHash, 'hex') : null
+  const tokenMatches = storedHash && storedHash.length === submittedHash.length &&
+    timingSafeEqual(storedHash, submittedHash)
+  if (!session || !tokenMatches) {
+    clearRefreshCookie(res)
+    throw new HttpError(401, 'UNAUTHENTICATED', 'Sign in to continue.')
+  }
+
+  const user = await User.findById(session.userId)
+  if (!user?.emailVerified) {
+    await Session.deleteOne({ _id: session._id })
+    clearRefreshCookie(res)
+    throw new HttpError(401, 'UNAUTHENTICATED', 'Sign in to continue.')
+  }
+  const nextRefreshToken = signRefreshToken(user._id, session._id, session.persistent)
+  session.tokenHash = hashToken(nextRefreshToken)
+  await session.save()
+  setRefreshCookie(res, nextRefreshToken, session)
+  return res.json({ accessToken: signAccessToken(user._id, session._id) })
+}
+
+export async function logout(req, res) {
+  const rawToken = req.cookies?.[refreshCookieName]
+  if (rawToken) {
+    try {
+      const claims = jwt.verify(rawToken, config.JWT_REFRESH_SECRET)
+      if (claims.typ === 'refresh' && claims.sid && claims.sub) {
+        await Session.deleteOne({ _id: claims.sid, userId: claims.sub })
+      }
+    } catch {
+      // Expired or invalid cookies are cleared below.
+    }
+  }
+  clearRefreshCookie(res)
+  return res.json({ message: 'Signed out.' })
+}
+
+export async function me(req, res) {
+  const homes = await Home.find({ $or: [{ ownerId: req.user._id }, { 'members.userId': req.user._id }] }).sort({ createdAt: 1 })
+  return res.json({ user: serializeUser(req.user), homes: homes.map(serializeDocument) })
+}
+
+export async function forgotPassword(req, res) {
+  const identifier = req.body.identifier.toLowerCase()
+  const user = await User.findOne({ $or: [{ email: identifier }, { username: identifier }] })
+  if (user) {
+    await createActionToken({
+      userId: user._id,
+      type: 'reset_password',
+      email: user.email,
+      urlPath: '/reset-password',
+      subject: 'Reset your Synergize password',
+      heading: 'Choose a new password',
+      message: 'Use this link within one hour to reset your Synergize password.',
+      actionLabel: 'Reset password',
+    })
+  }
+  return res.json({ message: 'If an account matches, a password reset link will be sent.' })
+}
+
+export async function resetPassword(req, res) {
+  const token = await AuthToken.findOne({
+    type: 'reset_password',
+    tokenHash: hashToken(req.body.token),
+    usedAt: null,
+    expiresAt: { $gt: new Date() },
+  })
+  if (!token) throw new HttpError(400, 'INVALID_TOKEN', 'This password reset link is invalid or expired.')
+  const user = await User.findById(token.userId).select('+passwordHash')
+  if (!user) throw new HttpError(400, 'INVALID_TOKEN', 'This password reset link is invalid or expired.')
+
+  user.passwordHash = await bcrypt.hash(req.body.password, 12)
+  user.failedLoginAttempts = 0
+  user.lockUntil = null
+  await user.save()
+  token.usedAt = new Date()
+  await token.save()
+  await Session.deleteMany({ userId: user._id })
+  return res.json({ message: 'Your password has been reset. Sign in with your new password.' })
+}
