@@ -3,6 +3,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from 
 import AppShell from '../../components/AppShell'
 import AppCard from '../../components/AppCard'
 import AppButton from '../../components/AppButton'
+import PageHeader from '../../components/PageHeader'
 import { useApp } from '../../context/AppContext'
 
 export default function WaterDashboardPage() {
@@ -18,9 +19,10 @@ export default function WaterDashboardPage() {
   if (!home?.waterEnabled) {
     return (
       <AppShell homeId={homeId} homeName={home?.name} collapsed>
-        <main className="utility-page max-[900px]:px-[16px] min-h-[calc(100vh-84px)] relative p-[24px_32px_48px] max-[900px]:p-[20px] max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:overflow-x-clip max-[600px]:p-[16px_0]">
-          <AppCard className="disabled-utility-card min-h-[280px] grid content-center justify-items-start p-[48px] [&_h2]:m-[0_0_12px] [&_p]:m-[0_0_24px] [&_p]:text-(--text)">
-            <h1>Enable water tracking</h1>
+        <main className="mx-auto w-full max-w-342.5 min-h-[calc(100vh-84px)] relative pb-12 max-[600px]:min-w-0 max-[600px]:overflow-x-clip">
+          <PageHeader breadcrumb={`Homes > ${home?.name || 'Family House'} > Water`} title="Water" description="Understand your daily water use and estimated monthly bill." />
+          <AppCard className="min-h-70 grid content-center justify-items-start p-12 [&_h2]:mx-0 [&_h2]:mb-3 [&_p]:mx-0 [&_p]:mb-6 [&_p]:text-(--text)">
+            <h2>Enable water tracking</h2>
             <p>Turn on water tracking in home settings to estimate usage and bills.</p>
             <Link to={`/app/h/${homeId}/settings`}><AppButton>Open settings</AppButton></Link>
           </AppCard>
@@ -31,28 +33,30 @@ export default function WaterDashboardPage() {
 
   return (
     <AppShell homeId={homeId} homeName={home?.name} collapsed>
-      <main className="utility-page max-[900px]:px-[16px] min-h-[calc(100vh-84px)] relative p-[24px_32px_48px] max-[900px]:p-[20px] max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:overflow-x-clip max-[600px]:p-[16px_0]">
-        <header className="utility-page__heading grid gap-[6px] [&_p]:m-0 [&_p]:text-(--text) [&_p]:font-semibold [&_p]:uppercase [&_p]:tracking-[0.04em] [&_h1]:m-[12px_0_0] [&_h1]:text-(--body) [&_h1]:leading-[1.1] [&_h1]:tracking-[-2.4px] [&_span]:text-(--text) max-[600px]:min-w-0 max-[600px]:[&_p]:wrap-anywhere max-[600px]:[&_span]:wrap-anywhere">
-          <p>Homes &gt; {home?.name || 'Family House'} &gt; Water</p>
-          <h1>Water</h1>
-          <span>Understand your daily water use and estimated monthly bill.</span>
-        </header>
-        <nav className="utility-tabs max-[900px]:overflow-x-auto h-[58px] flex items-end gap-[32px] [border-bottom:1px_solid_#edf0f1] mb-[24px] [&_a]:h-[58px] [&_a]:flex [&_a]:items-center [&_a]:[border-bottom:3px_solid_transparent] [&_a]:text-(--text) [&_a]:font-medium [&_a.active]:border-b-(--primary) [&_a.active]:text-(--primary) [&_a.active]:font-semibold max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:max-w-full max-[600px]:gap-[20px] max-[600px]:overflow-x-auto max-[600px]:[&_a]:flex-[0_0_auto]" aria-label="Water pages">
+      <main className="mx-auto w-full max-w-342.5 min-h-[calc(100vh-84px)] relative pb-12 max-[600px]:min-w-0 max-[600px]:overflow-x-clip">
+        <PageHeader breadcrumb={`Homes > ${home?.name || 'Family House'} > Water`} title="Water" description="Understand your daily water use and estimated monthly bill." />
+        <nav className="max-[900px]:overflow-x-auto h-14.5 flex items-end gap-8 [border-bottom:1px_solid_#edf0f1] mb-6 [&_a]:h-14.5 [&_a]:flex [&_a]:items-center [&_a]:[border-bottom:3px_solid_transparent] [&_a]:text-(--text) [&_a]:font-medium [&_a.active]:border-b-(--primary) [&_a.active]:text-(--primary) [&_a.active]:font-semibold max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:max-w-full max-[600px]:gap-5 max-[600px]:overflow-x-auto max-[600px]:[&_a]:flex-[0_0_auto]" aria-label="Water pages">
           <Link className="active" to={`/app/h/${homeId}/water`}>Overview</Link>
           <Link to={`/app/h/${homeId}/water/activities`}>Activities</Link>
           <Link to={`/app/h/${homeId}/water/tips`}>Recommendations</Link>
         </nav>
-        <section className="utility-overview">
-          <div className="utility-metrics max-[1200px]:grid-cols-3 grid grid-cols-3 gap-[24px] mb-[24px] [&_.app-card]:min-h-[168px] [&_.app-card]:flex [&_.app-card]:flex-col [&_.app-card]:justify-center [&_.app-card]:p-[24px] [&_.app-card]:rounded-[24px] [&_.app-card_span]:text-(--text) [&_.app-card_strong]:m-[8px_0] [&_.app-card_strong]:text-(--body) [&_.app-card_strong]:tracking-[-1.6px] [&_.app-card_p]:m-0 [&_.app-card_p]:text-(--text)">
-            <AppCard><span>Estimated daily use</span><strong className="text-3xl">500 liters</strong><p>125 liters per person</p></AppCard>
-            <AppCard><span>Estimated monthly use</span><strong className="text-3xl">15.2 m³</strong><p>Based on 30.4 days</p></AppCard>
-            <AppCard><span>Estimated monthly bill</span><strong className="text-3xl">₱608.00</strong><p>Own rate: ₱40.00 / m³</p></AppCard>
+        <section>
+          <div className="grid grid-cols-3 gap-6 mb-6 max-[900px]:grid-cols-1">
+            <AppCard className="min-h-42 flex flex-col justify-center p-6 [&_p]:m-0 [&_p]:text-(--text) [&_p:first-child]:font-medium [&_strong]:my-2 [&_strong]:text-(--body) [&_strong]:tracking-[-1.6px]">
+              <p>Estimated daily use</p><strong className="text-3xl">500 liters</strong><p>125 liters per person</p>
+            </AppCard>
+            <AppCard className="min-h-42 flex flex-col justify-center p-6 [&_p]:m-0 [&_p]:text-(--text) [&_p:first-child]:font-medium [&_strong]:my-2 [&_strong]:text-(--body) [&_strong]:tracking-[-1.6px]">
+              <p>Estimated monthly use</p><strong className="text-3xl">15.2 m³</strong><p>Based on 30.4 days</p>
+            </AppCard>
+            <AppCard className="min-h-42 flex flex-col justify-center p-6 [&_p]:m-0 [&_p]:text-(--text) [&_p:first-child]:font-medium [&_strong]:my-2 [&_strong]:text-(--body) [&_strong]:tracking-[-1.6px]">
+              <p>Estimated monthly bill</p><strong className="text-3xl">₱608.00</strong><p>Own rate: ₱40.00 / m³</p>
+            </AppCard>
           </div>
-          <div className="utility-overview__grid grid grid-cols-[minmax(0,1.75fr)_minmax(300px,0.95fr)] gap-[24px]">
-            <AppCard className="utility-trend-card min-h-[394px] p-[32px] rounded-[24px] [&_h2]:m-0 [&_h2]:text-(--body) [&_p]:m-[6px_0_0] [&_p]:text-(--text) [&_small]:block [&_small]:mt-[8px] [&_small]:text-(--text)">
+          <div className="grid grid-cols-[minmax(0,1.75fr)_minmax(300px,0.95fr)] gap-6 max-[900px]:grid-cols-1">
+            <AppCard className="min-h-98.5 p-8 rounded-3xl [&_h2]:m-0 [&_h2]:text-(--body) [&_p]:mt-1.5 [&_p]:mx-0 [&_p]:mb-0 [&_p]:text-(--text) [&_small]:block [&_small]:mt-2 [&_small]:text-(--text)">
               <h2>Your consumption trend</h2>
               <p>Actual bills · January–May 2026</p>
-              <div className="utility-chart h-[245px] mt-[12px]">
+              <div className="h-61.25 mt-3">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data} barCategoryGap="35%">
                     <CartesianGrid stroke="#e6eaeb" vertical={false} />
@@ -64,9 +68,13 @@ export default function WaterDashboardPage() {
               </div>
               <small>Current estimate: 15.2 m³ / month</small>
             </AppCard>
-            <div className="utility-side-cards [&_.app-card_>_span]:text-(--text) [&_.app-card_p]:m-0 [&_.app-card_p]:text-(--text) grid gap-[24px] [&_.app-card]:min-h-[185px] [&_.app-card]:flex [&_.app-card]:flex-col [&_.app-card]:justify-center [&_.app-card]:p-[32px] [&_.app-card]:rounded-[24px] [&_.app-card_strong]:m-[12px_0_8px] [&_.app-card_strong]:text-(--body) [&_a]:text-(--primary) [&_a]:font-semibold">
-              <AppCard><span>Current rate · June 2026</span><strong className="text-3xl tracking-[-5%]">₱40.00 / m³</strong><p>Own rate · Illustrative household data</p></AppCard>
-              <AppCard><span>Latest actual bill · May 2026</span><strong className="text-3xl tracking-[-5%]">₱620.00</strong><p>15.5 m³ recorded · <Link to={`/app/h/${homeId}/history`}>View history →</Link></p></AppCard>
+            <div className="grid gap-6 [&_a]:text-(--primary) [&_a]:font-semibold">
+              <AppCard className="min-h-46 flex flex-col justify-center p-8 [&_span]:text-(--text) [&_p]:m-0 [&_p]:text-(--text) [&_strong]:my-3 [&_strong]:text-(--body)">
+                <span>Current rate · June 2026</span><strong className="text-3xl tracking-[-5%]">₱40.00 / m³</strong><p>Own rate · Illustrative household data</p>
+              </AppCard>
+              <AppCard className="min-h-46 flex flex-col justify-center p-8 [&_span]:text-(--text) [&_p]:m-0 [&_p]:text-(--text) [&_strong]:my-3 [&_strong]:text-(--body)">
+                <span>Latest actual bill · May 2026</span><strong className="text-3xl tracking-[-5%]">₱620.00</strong><p>15.5 m³ recorded · <Link to={`/app/h/${homeId}/history`}>View history →</Link></p>
+              </AppCard>
             </div>
           </div>
         </section>

@@ -21,7 +21,7 @@ import AdvisorPage from './pages/advisor/AdvisorPage'
 import HomeSettingsPage from './pages/settings/HomeSettingsPage'
 import AccountSettingsPage from './pages/settings/AccountSettingsPage'
 import AboutPage from './pages/about/AboutPage'
-import { HomeOwnerGuard, OnboardingGuard, PublicOnly, VerifiedGuard } from './routes/Guards'
+import { HomeOwnerGuard, OnboardingGuard, PublicOnly, AuthenticatedGuard } from './routes/Guards'
 import { useApp } from './context/AppContext'
 
 function AppRedirect() {
@@ -41,7 +41,7 @@ function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
-      <Route path="/register" element={<PublicOnly><RegisterPage /></PublicOnly>} />
+      <Route path="/register/*" element={<PublicOnly><RegisterPage /></PublicOnly>} />
       <Route path="/verify-email/pending" element={<VerifyEmailPendingPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -54,67 +54,67 @@ function App() {
 
       <Route
         path="/app"
-        element={<VerifiedGuard><AppRedirect /></VerifiedGuard>}
+        element={<AuthenticatedGuard><AppRedirect /></AuthenticatedGuard>}
       />
       <Route
         path="/app/homes"
-        element={<VerifiedGuard><HomesPage /></VerifiedGuard>}
+        element={<AuthenticatedGuard><HomesPage /></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId"
-        element={<VerifiedGuard><HomeOwnerGuard><HomeOverviewPage /></HomeOwnerGuard></VerifiedGuard>}
+        element={<AuthenticatedGuard><HomeOwnerGuard><HomeOverviewPage /></HomeOwnerGuard></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId/electricity"
-        element={<VerifiedGuard><HomeOwnerGuard><ElectricityDashboardPage /></HomeOwnerGuard></VerifiedGuard>}
+        element={<AuthenticatedGuard><HomeOwnerGuard><ElectricityDashboardPage /></HomeOwnerGuard></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId/electricity/appliances"
-        element={<VerifiedGuard><HomeOwnerGuard><AppliancesPage /></HomeOwnerGuard></VerifiedGuard>}
+        element={<AuthenticatedGuard><HomeOwnerGuard><AppliancesPage /></HomeOwnerGuard></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId/electricity/tips"
-        element={<VerifiedGuard><HomeOwnerGuard><ElectricityTipsPage /></HomeOwnerGuard></VerifiedGuard>}
+        element={<AuthenticatedGuard><HomeOwnerGuard><ElectricityTipsPage /></HomeOwnerGuard></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId/electricity/recommendations"
-        element={<VerifiedGuard><UtilityRedirect utility="electricity/tips" /></VerifiedGuard>}
+        element={<AuthenticatedGuard><UtilityRedirect utility="electricity/tips" /></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId/water"
-        element={<VerifiedGuard><HomeOwnerGuard><WaterDashboardPage /></HomeOwnerGuard></VerifiedGuard>}
+        element={<AuthenticatedGuard><HomeOwnerGuard><WaterDashboardPage /></HomeOwnerGuard></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId/water/activities"
-        element={<VerifiedGuard><HomeOwnerGuard><WaterActivitiesPage /></HomeOwnerGuard></VerifiedGuard>}
+        element={<AuthenticatedGuard><HomeOwnerGuard><WaterActivitiesPage /></HomeOwnerGuard></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId/water/tips"
-        element={<VerifiedGuard><HomeOwnerGuard><WaterTipsPage /></HomeOwnerGuard></VerifiedGuard>}
+        element={<AuthenticatedGuard><HomeOwnerGuard><WaterTipsPage /></HomeOwnerGuard></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId/water/recommendations"
-        element={<VerifiedGuard><UtilityRedirect utility="water/tips" /></VerifiedGuard>}
+        element={<AuthenticatedGuard><UtilityRedirect utility="water/tips" /></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId/history"
-        element={<VerifiedGuard><HomeOwnerGuard><HistoryPage /></HomeOwnerGuard></VerifiedGuard>}
+        element={<AuthenticatedGuard><HomeOwnerGuard><HistoryPage /></HomeOwnerGuard></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId/advisor"
-        element={<VerifiedGuard><HomeOwnerGuard><AdvisorPage /></HomeOwnerGuard></VerifiedGuard>}
+        element={<AuthenticatedGuard><HomeOwnerGuard><AdvisorPage /></HomeOwnerGuard></AuthenticatedGuard>}
       />
       <Route
         path="/app/h/:homeId/settings"
-        element={<VerifiedGuard><HomeOwnerGuard><HomeSettingsPage /></HomeOwnerGuard></VerifiedGuard>}
+        element={<AuthenticatedGuard><HomeOwnerGuard><HomeSettingsPage /></HomeOwnerGuard></AuthenticatedGuard>}
       />
       <Route
         path="/app/settings"
-        element={<VerifiedGuard><AccountSettingsPage /></VerifiedGuard>}
+        element={<AuthenticatedGuard><AccountSettingsPage /></AuthenticatedGuard>}
       />
       <Route
         path="/app/about"
-        element={<VerifiedGuard><AboutPage /></VerifiedGuard>}
+        element={<AuthenticatedGuard><AboutPage /></AuthenticatedGuard>}
       />
 
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -40,14 +40,14 @@ export default function OnboardingPage() {
   const back = () => setStep((value) => Math.max(0, value - 1))
 
   return (
-    <main className="figma-auth-page onboarding-figma-page min-h-screen grid place-items-center relative overflow-hidden [background:#f5f5f5]">
-      <img className="figma-auth-page__background w-[2361px] h-[1741px] absolute left-[calc(50%-1180px)] top-[-406px] max-w-none pointer-events-none" src="/landing-background.svg" alt="" aria-hidden="true" />
-      <Link className="figma-auth-page__brand flex items-center gap-[7px] absolute z-2 top-[36px] left-[clamp(24px,11.67vw,224px)] text-[#1c2a36] font-extrabold tracking-[-1.6px] [&_img]:w-[53px] [&_img]:h-[42px] max-[900px]:top-[20px]" to="/" aria-label="Synergize home">
+    <main className="min-h-screen grid place-items-center relative overflow-hidden [background:#f5f5f5]">
+      <img className="w-590.25 h-435.25 absolute left-[calc(50%-1180px)] -top-101.5 max-w-none pointer-events-none" src="/landing-background.svg" alt="" aria-hidden="true" />
+      <Link className="flex items-center gap-1.75 absolute z-2 top-9 left-[clamp(24px,11.67vw,224px)] text-xl text-[#1c2a36] font-extrabold tracking-[-1.6px] [&_img]:size-10.5 [&_img]:object-contain max-[900px]:top-5" to="/" aria-label="Synergize home">
         <img src="/landing-icon.svg" alt="" aria-hidden="true" /><span>Synergize</span>
       </Link>
 
       {step === 0 ? (
-        <section className="onboarding-intro relative z-1 grid justify-items-center gap-[32px] text-center [&_img]:w-[90px] [&_img]:h-[90px] [&_img]:rounded-[16px] [&_h1]:m-0 [&_h1]:text-[#151515] [&_h1]:tracking-[-3.2px] [&_p]:m-[-16px_0_0] [&_p]:text-(--text)">
+        <section className="relative z-1 grid justify-items-center gap-8 text-center [&_img]:w-22.5 [&_img]:h-22.5 [&_img]:rounded-2xl [&_h1]:m-0 [&_h1]:text-[#151515] [&_h1]:tracking-[-3.2px] [&_p]:m-[-16px_0_0] [&_p]:text-(--text)">
           <img src="/synergize-icon.svg" alt="" aria-hidden="true" />
           <h1 className="text-5xl">Let’s get started at Synergize!</h1>
           <p>We’ll begin by setting up your profile and your first Home Profile!</p>
@@ -56,7 +56,7 @@ export default function OnboardingPage() {
       ) : null}
 
       {step === 1 ? (
-        <section className="nickname-card max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 w-[min(855px,calc(100vw-48px))] min-h-[320px] flex flex-col justify-center gap-[32px] [border:2px_solid_var(--border)] rounded-[48px] [background:white] p-[48px] [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] [&_h1]:text-center max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-[32px] max-[900px]:p-[24px]">
+        <section className="max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 w-[min(855px,calc(100vw-48px))] min-h-80 flex flex-col justify-center gap-8 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] [&_h1]:text-center max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
           <h1>How would you like to be called?</h1>
           <FormField
             id="nickname"
@@ -65,19 +65,19 @@ export default function OnboardingPage() {
             value={nickname}
             onChange={(event) => setNickname(event.target.value)}
           />
-          <div className="nickname-card__actions max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-[32px]">
+          <div className="max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-8">
             <AppButton onClick={() => setStep(2)}>Continue</AppButton>
-            <button className="figma-link-button [border:0] [background:transparent] text-(--primary) font-[Inter,sans-serif] font-medium cursor-pointer" type="button" onClick={() => setStep(2)}>Skip for now</button>
+            <button className="[border:0] [background:transparent] text-(--primary) font-[Inter,sans-serif] font-medium cursor-pointer" type="button" onClick={() => setStep(2)}>Skip for now</button>
           </div>
         </section>
       ) : null}
 
       {step === 2 ? (
-        <section className="profile-photo-card max-[600px]:w-[calc(100vw-24px)] relative z-1 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] [&_h1]:text-center w-[min(667px,calc(100vw-48px))] grid justify-items-center gap-[32px] text-center [&_>_p]:m-[-16px_0_0] [&_>_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)]">
+        <section className="max-[600px]:w-[calc(100vw-24px)] relative z-1 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] [&_h1]:text-center w-[min(667px,calc(100vw-48px))] grid justify-items-center gap-8 text-center [&_>_p]:m-[-16px_0_0] [&_>_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)]">
           <h1>Select a profile photo</h1>
-          <div className="profile-photo-preview max-[600px]:w-[180px] max-[600px]:h-[180px] w-[313px] h-[313px] grid place-items-center rounded-[50%] [background:radial-gradient(circle_at_30%_30%,#65b4c8,#203342_70%)] text-[white] font-bold max-[900px]:w-[220px] max-[900px]:h-[220px]">{photoName ? photoName[0]?.toUpperCase() : ''}</div>
+          <div className="max-[600px]:w-45 max-[600px]:h-45 w-78.25 h-78.25 grid place-items-center rounded-[50%] [background:radial-gradient(circle_at_30%_30%,#65b4c8,#203342_70%)] text-[white] font-bold max-[900px]:w-55 max-[900px]:h-55">{photoName ? photoName[0]?.toUpperCase() : ''}</div>
           <p>{photoName || 'No image selected yet'}</p>
-          <button className="profile-photo-picker max-[600px]:w-[calc(100vw-24px)] w-[600px] h-[64px] [border:1px_solid_#e3e2e2] rounded-[16px] [background:white] text-(--text) font-[Inter,sans-serif] font-medium cursor-pointer max-[900px]:w-full" type="button" onClick={() => fileInputRef.current?.click()}>
+          <button className="max-[600px]:w-[calc(100vw-24px)] w-150 h-16 [border:1px_solid_#e3e2e2] rounded-2xl [background:white] text-(--text) font-[Inter,sans-serif] font-medium cursor-pointer max-[900px]:w-full" type="button" onClick={() => fileInputRef.current?.click()}>
             {photoName || 'Choose a file (max. 5MB)'}
           </button>
           <input
@@ -87,17 +87,17 @@ export default function OnboardingPage() {
             hidden
             onChange={(event) => setPhotoName(event.target.files?.[0]?.name || '')}
           />
-          <div className="profile-photo-card__actions max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-[32px]">
+          <div className="max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-8">
             <AppButton onClick={() => setStep(3)}>Continue</AppButton>
-            <button className="figma-link-button [border:0] [background:transparent] text-(--primary) font-[Inter,sans-serif] font-medium cursor-pointer" type="button" onClick={() => setStep(3)}>Skip for now</button>
+            <button className="[border:0] [background:transparent] text-(--primary) font-[Inter,sans-serif] font-medium cursor-pointer" type="button" onClick={() => setStep(3)}>Skip for now</button>
           </div>
         </section>
       ) : null}
 
       {step === 3 ? (
-        <section className="theme-selection-card max-[600px]:w-[calc(100vw-24px)] relative z-1 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] [&_h1]:text-center w-[min(972px,calc(100vw-48px))] grid justify-items-center gap-[64px] max-[900px]:w-[calc(100vw-32px)]">
+        <section className="max-[600px]:w-[calc(100vw-24px)] relative z-1 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] [&_h1]:text-center w-[min(972px,calc(100vw-48px))] grid justify-items-center gap-16 max-[900px]:w-[calc(100vw-32px)]">
           <h1>Select your preferred theme</h1>
-          <div className="theme-selection-card__options max-[600px]:grid-cols-[1fr] max-[600px]:w-full max-[600px]:[&_button]:w-full grid grid-cols-[repeat(3,235px)] gap-[32px] [&_button]:h-[235px] [&_button]:grid [&_button]:place-items-center [&_button]:content-center [&_button]:gap-[16px] [&_button]:[border:1px_solid_var(--border)] [&_button]:rounded-[32px] [&_button]:[background:white] [&_button]:text-(--body) [&_button]:cursor-pointer [&_button.active]:[border:2px_solid_var(--primary)] [&_button.active]:[background:#edf7f9] max-[900px]:grid-cols-[repeat(3,150px)] max-[900px]:[&_button]:h-[150px]">
+          <div className="max-[600px]:grid-cols-[1fr] max-[600px]:w-full max-[600px]:[&_button]:w-full grid grid-cols-[repeat(3,235px)] gap-8 [&_button]:h-58.75 [&_button]:grid [&_button]:place-items-center [&_button]:content-center [&_button]:gap-4 [&_button]:[border:1px_solid_var(--border)] [&_button]:rounded-4xl [&_button]:[background:white] [&_button]:text-(--body) [&_button]:cursor-pointer [&_button.active]:[border:2px_solid_var(--primary)] [&_button.active]:[background:#edf7f9] max-[900px]:grid-cols-[repeat(3,150px)] max-[900px]:[&_button]:h-37.5">
             {[
               { value: 'light', label: 'Light', icon: Sun },
               { value: 'dark', label: 'Dark', icon: Moon },
@@ -114,20 +114,20 @@ export default function OnboardingPage() {
               </button>
             ))}
           </div>
-          <div className="theme-selection-card__actions flex items-center gap-[32px] flex-col">
+          <div className="flex items-center gap-8 flex-col">
             <AppButton onClick={() => setStep(4)}>Continue</AppButton>
-            <button className="figma-link-button [border:0] [background:transparent] text-(--primary) font-[Inter,sans-serif] font-medium cursor-pointer" type="button" onClick={back}>Back</button>
+            <button className="[border:0] [background:transparent] text-(--primary) font-[Inter,sans-serif] font-medium cursor-pointer" type="button" onClick={back}>Back</button>
           </div>
         </section>
       ) : null}
 
       {step === 4 ? (
-        <section className="feature-tour-card max-[600px]:w-[calc(100vw-24px)] relative z-1 w-[min(1472px,calc(100vw-48px))] grid gap-[48px] [&_header_h1]:m-[0_0_16px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-3.2px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)]">
+        <section className="max-[600px]:w-[calc(100vw-24px)] relative z-1 w-[min(1472px,calc(100vw-48px))] grid gap-12 [&_header_h1]:m-[0_0_16px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-3.2px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)]">
           <header>
             <h1 className="text-5xl">Get to know Synergize</h1>
             <p>Here’s how Synergize helps you understand your household’s consumption.</p>
           </header>
-          <div className="feature-tour-card__grid grid grid-cols-4 gap-[32px] [&_article]:min-h-[287px] [&_article]:[border:1px_solid_var(--border)] [&_article]:rounded-[32px] [&_article]:[background:white] [&_article]:p-[32px] [&_strong]:text-(--primary) [&_h2]:m-[16px_0] [&_h2]:text-(--body) [&_p]:m-0 [&_p]:text-(--text) [&_p]:leading-[1.35] max-[900px]:grid-cols-[1fr]">
+          <div className="grid grid-cols-4 gap-8 [&_article]:min-h-71.75 [&_article]:[border:1px_solid_var(--border)] [&_article]:rounded-4xl [&_article]:[background:white] [&_article]:p-8 [&_strong]:text-(--primary) [&_h2]:m-[16px_0] [&_h2]:text-(--body) [&_p]:m-0 [&_p]:text-(--text) [&_p]:leading-[1.35] max-[900px]:grid-cols-[1fr]">
             {[
               ['01', 'Electricity', 'Know your appliances and habits. Estimate kWh, see likely costs, and find practical ways to save.'],
               ['02', 'Water', 'Track everyday activities, from showers to laundry. See liters per day and monthly m³.'],
@@ -141,54 +141,54 @@ export default function OnboardingPage() {
               </article>
             ))}
           </div>
-          <div className="feature-tour-card__actions max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-[32px]">
+          <div className="max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-8">
             <AppButton onClick={() => setStep(5)}>Set up my home</AppButton>
-            <button className="figma-link-button [border:0] [background:transparent] text-(--primary) font-[Inter,sans-serif] font-medium cursor-pointer" type="button" onClick={back}>Back</button>
+            <button className="[border:0] [background:transparent] text-(--primary) font-[Inter,sans-serif] font-medium cursor-pointer" type="button" onClick={back}>Back</button>
           </div>
         </section>
       ) : null}
 
       {step === 5 ? (
-        <section className="first-home-card max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 w-[min(1483px,calc(100vw-48px))] min-h-[828px] grid gap-[32px] [border:2px_solid_var(--border)] rounded-[48px] [background:white] p-[48px] [&_header_h1]:m-[0_0_12px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-2.4px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-[32px] max-[900px]:p-[24px]">
+        <section className="max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 w-[min(1483px,calc(100vw-48px))] min-h-207 grid gap-8 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_header_h1]:m-[0_0_12px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-2.4px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
           <header>
             <h1>Let’s set up your first Home Profile</h1>
             <p>Tell us about your household. You can update these details anytime.</p>
           </header>
-          <div className="first-home-card__grid grid grid-cols-[1fr_1fr] gap-[32px] max-[900px]:grid-cols-[1fr]">
-            <div className="first-home-card__fields grid [align-content:start] gap-[24px]">
+          <div className="grid grid-cols-[1fr_1fr] gap-8 max-[900px]:grid-cols-[1fr]">
+            <div className="grid [align-content:start] gap-6">
               <FormField id="first-home-name" label="Home name *" value={homeName} onChange={(event) => setHomeName(event.target.value)} />
-              <div className="first-home-card__field-row max-[600px]:grid-cols-[1fr] grid grid-cols-[1fr_1fr] gap-[32px] max-[900px]:grid-cols-[1fr]">
+              <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-[1fr_1fr] gap-8 max-[900px]:grid-cols-[1fr]">
                 <FormField id="first-home-occupants" label="Occupants *" type="number" min="1" value={occupants} onChange={(event) => setOccupants(event.target.value)} />
                 <FormField id="first-home-area" label="Floor area (optional)" value={floorArea} onChange={(event) => setFloorArea(event.target.value)} placeholder="85 m²" />
               </div>
-              <p className="first-home-card__note m-[24px_0_0] text-(--text) leading-[1.35]">Each home has its own appliances, activities, rates and bills.<br />You can add more homes later.</p>
+              <p className="m-[24px_0_0] text-(--text) leading-[1.35]">Each home has its own appliances, activities, rates and bills.<br />You can add more homes later.</p>
             </div>
-            <div className="first-home-card__utilities grid gap-[24px] [&_article]:[border:1px_solid_var(--border)] [&_article]:rounded-[28px] [&_article]:p-[32px]">
+            <div className="grid gap-6 [&_article]:[border:1px_solid_var(--border)] [&_article]:rounded-7 [&_article]:p-8">
               <article>
-                <div className="first-home-card__utility-heading flex items-center justify-between [&_h2]:m-0 [&_h2]:text-(--body) [&_input]:w-[62px] [&_input]:h-[34px] [&_input]:accent-(--primary)">
+                <div className="flex items-center justify-between [&_h2]:m-0 [&_h2]:text-(--body) [&_input]:w-15.5 [&_input]:h-8.5 [&_input]:accent-(--primary)">
                   <h2>Electricity tracking</h2>
                   <label><input type="checkbox" checked={electricityEnabled} onChange={(event) => setElectricityEnabled(event.target.checked)} /></label>
                 </div>
-                <div className="first-home-card__utility-fields max-[600px]:grid-cols-[1fr] grid grid-cols-[2fr_1fr] gap-[32px] mt-[24px] [&_label]:grid [&_label]:gap-[8px] [&_label]:text-(--text) [&_input]:h-[54px] [&_input]:[border:1px_solid_var(--border)] [&_input]:rounded-[12px] [&_input]:[background:white] [&_input]:p-[0_13px] [&_input]:text-(--body) [&_input]:font-[Inter,sans-serif] [&_input]:font-medium [&_select]:h-[54px] [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-[12px] [&_select]:[background:white] [&_select]:p-[0_13px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium max-[900px]:grid-cols-[1fr]">
+                <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-[2fr_1fr] gap-8 mt-6 [&_label]:grid [&_label]:gap-2 [&_label]:text-(--text) [&_input]:h-13.5 [&_input]:[border:1px_solid_var(--border)] [&_input]:rounded-xl [&_input]:[background:white] [&_input]:p-[0_13px] [&_input]:text-(--body) [&_input]:font-[Inter,sans-serif] [&_input]:font-medium [&_select]:h-13.5 [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-xl [&_select]:bg-white [&_select]:p-[0_13px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium max-[900px]:grid-cols-[1fr]">
                   <label><span>Provider</span><select><option>Other — enter own rates</option></select></label>
                   <label><span>Rate (₱ / kWh)</span><input type="number" defaultValue="12.00" /></label>
                 </div>
               </article>
               <article>
-                <div className="first-home-card__utility-heading flex items-center justify-between [&_h2]:m-0 [&_h2]:text-(--body) [&_input]:w-[62px] [&_input]:h-[34px] [&_input]:accent-(--primary)">
+                <div className="flex items-center justify-between [&_h2]:m-0 [&_h2]:text-(--body) [&_input]:w-15.5 [&_input]:h-8.5 [&_input]:accent-(--primary)">
                   <h2>Water tracking</h2>
                   <label><input type="checkbox" checked={waterEnabled} onChange={(event) => setWaterEnabled(event.target.checked)} /></label>
                 </div>
-                <div className="first-home-card__utility-fields max-[600px]:grid-cols-[1fr] grid grid-cols-[2fr_1fr] gap-[32px] mt-[24px] [&_label]:grid [&_label]:gap-[8px] [&_label]:text-(--text) [&_input]:h-[54px] [&_input]:[border:1px_solid_var(--border)] [&_input]:rounded-[12px] [&_input]:[background:white] [&_input]:p-[0_13px] [&_input]:text-(--body) [&_input]:font-[Inter,sans-serif] [&_input]:font-medium [&_select]:h-[54px] [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-[12px] [&_select]:[background:white] [&_select]:p-[0_13px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium max-[900px]:grid-cols-[1fr]">
+                <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-[2fr_1fr] gap-8 mt-6 [&_label]:grid [&_label]:gap-2 [&_label]:text-(--text) [&_input]:h-13.5 [&_input]:[border:1px_solid_var(--border)] [&_input]:rounded-xl [&_input]:[background:white] [&_input]:p-[0_13px] [&_input]:text-(--body) [&_input]:font-[Inter,sans-serif] [&_input]:font-medium [&_select]:h-13.5 [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-xl [&_select]:bg-white [&_select]:p-[0_13px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium max-[900px]:grid-cols-[1fr]">
                   <label><span>Provider</span><select><option>Other — enter own rates</option></select></label>
                   <label><span>Rate (₱ / m³)</span><input type="number" defaultValue="40.00" /></label>
                 </div>
               </article>
             </div>
           </div>
-          <div className="first-home-card__actions max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-[32px]">
+          <div className="max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-8">
             <AppButton onClick={finish}>Create home</AppButton>
-            <button className="figma-link-button [border:0] [background:transparent] text-(--primary) font-[Inter,sans-serif] font-medium cursor-pointer" type="button" onClick={finish}>Skip for now</button>
+            <button className="[border:0] [background:transparent] text-(--primary) font-[Inter,sans-serif] font-medium cursor-pointer" type="button" onClick={finish}>Skip for now</button>
           </div>
         </section>
       ) : null}

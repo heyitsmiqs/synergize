@@ -1,10 +1,37 @@
-export function Brand({ inverted = false, compact = false }) {
-  const color = inverted ? '#ffffff' : '#1c2a36'
+const brandColors = {
+  cyan: {
+    foreground: '#3e97af',
+    icon: '/synergize-icon.svg',
+    mark: '/synergize-mark-cyan.svg',
+  },
+  white: {
+    foreground: '#ffffff',
+    icon: '/landing-icon.svg',
+    mark: '/synergize-logo-mark.svg',
+  },
+  black: {
+    foreground: '#000000',
+    icon: '/synergize-icon-black.svg',
+    mark: '/synergize-mark-black.svg',
+  },
+}
+
+export function Brand({ inverted = false, compact = false, color, variant }) {
+  const selectedColor = color || (inverted ? 'white' : 'cyan')
+  const selectedVariant = variant || (compact ? 'icon' : 'logo')
+  const palette = brandColors[selectedColor]
+  const isIcon = selectedVariant === 'icon'
+  const icon = isIcon ? palette.icon : palette.mark
 
   return (
-    <div className="brand inline-flex items-center gap-2.5" style={{ '--brand-color': color }}>
-      <img className="brand__icon h-10 w-10 rounded-xl object-contain" src="/synergize-icon.svg" alt="" aria-hidden="true" />
-      {!compact && <span className="brand__name font-heading text-2xl font-extrabold leading-none tracking-tight text-(--brand-color)">Synergize</span>}
+    <div className="inline-flex items-center gap-2.5" style={{ '--brand-color': palette.foreground }}>
+      <img
+        className={`h-10 object-contain ${isIcon ? 'w-10' : 'w-auto'}`}
+        src={icon}
+        alt=""
+        aria-hidden="true"
+      />
+      {selectedVariant === 'logo' && <span className="font-heading text-xl font-extrabold leading-none tracking-tight text-(--brand-color)">Synergize</span>}
     </div>
   )
 }

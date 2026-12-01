@@ -53,6 +53,9 @@ export function AppProvider({ children }) {
       username: 'juandelacruz',
     }),
   )
+  const [registration, setRegistration] = useState(() =>
+    readStorage('synergize_registration', { step: 0, email: '' }),
+  )
 
   useEffect(() => {
     localStorage.setItem('synergize_authenticated', JSON.stringify(authenticated))
@@ -88,6 +91,10 @@ export function AppProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('synergize_profile', JSON.stringify(profile))
   }, [profile])
+
+  useEffect(() => {
+    localStorage.setItem('synergize_registration', JSON.stringify(registration))
+  }, [registration])
 
   const activeHome = useMemo(
     () => homes.find((home) => home.id === activeHomeId) || homes[0] || null,
@@ -139,12 +146,14 @@ export function AppProvider({ children }) {
     activeHome,
     activeHomeId,
     profile,
+    registration,
     setAuthenticated,
     setEmailVerified,
     setOnboardingCompleted,
     setTheme,
     setActiveHomeId,
     setProfile,
+    setRegistration,
     login,
     logout,
     addHome,
