@@ -6,11 +6,13 @@ export async function connectToDatabase() {
   if (mongoose.connection.readyState === 1) return mongoose.connection
   if (connectionPromise) return connectionPromise
 
-  connectionPromise = mongoose.connect(process.env.MONGODB_URI, { 
-    dbName: process.env.DB_NAME,
-    serverSelectionTimeoutMS: process.env.MONGODB_SERVER_SELECTION_TIMEOUT_MS,
+  const options = {
+    serverSelectionTimeoutMS: Number(process.env.MONGODB_SERVER_SELECTION_TIMEOUT_MS) || 10_000,
+    maxPoolSize: Number(process.env.MONGODB_MAX_POOL_SIZE) || 5,
     autoIndex: process.env.NODE_ENV !== 'production',
-  })
+  }
+  if (process.env.DB_NAME?.trim()) options.dbName = process.env.DB_NAME.trim()
+  connectionPromise = mongoose.connect(process.env.MONGODB_URI, options)
 
   try {
     await connectionPromise
@@ -18,7 +20,7 @@ export async function connectToDatabase() {
     return mongoose.connection
   } catch (error) {
     connectionPromise = undefined
-    console.dir(error)
+    console.error(`MongoDB connection failed (${error?.name || 'ConnectionError'}).`)
     throw error
   }
 }
@@ -32,6 +34,7 @@ export async function disconnectFromDatabase() {
 }
 
 mongoose.connection.on('disconnected', () => {
+  connectionPromise = undefined
   console.warn('MongoDB connection was lost.')
 })
 

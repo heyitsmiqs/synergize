@@ -3,7 +3,7 @@ import rateLimit from 'express-rate-limit'
 import * as auth from '../controllers/authController.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import { validateRequest } from '../middleware/validateRequest.js'
-import { forgotPasswordBody, loginBody, registrationBody, resetPasswordBody, tokenBody } from './schemas.js'
+import { forgotPasswordBody, loginBody, registrationBody, registrationVerificationBody, resetPasswordBody, tokenBody } from './schemas.js'
 
 const router = Router()
 const authActionLimiter = rateLimit({
@@ -15,6 +15,7 @@ const authActionLimiter = rateLimit({
 })
 
 router.post('/register', authActionLimiter, validateRequest({ body: registrationBody }), auth.register)
+router.post('/registration-verification', authActionLimiter, validateRequest({ body: registrationVerificationBody }), auth.requestRegistrationVerification)
 router.post('/verify-email', authActionLimiter, validateRequest({ body: tokenBody }), auth.verifyEmail)
 router.post('/resend-verification', authActionLimiter, validateRequest({ body: forgotPasswordBody }), auth.resendVerification)
 router.post('/login', authActionLimiter, validateRequest({ body: loginBody }), auth.login)

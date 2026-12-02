@@ -47,17 +47,20 @@ sessionSchema.index({ tokenHash: 1 }, { unique: true })
 sessionSchema.index({ userId: 1 })
 
 const authTokenSchema = new Schema({
-  userId: { type: objectId, ref: 'User', required: true },
-  type: { type: String, enum: ['verify_email', 'change_email', 'reset_password', 'home_invite'], required: true },
+  userId: { type: objectId, ref: 'User', default: null },
+  type: { type: String, enum: ['verify_email', 'change_email', 'reset_password', 'home_invite', 'registration_email'], required: true },
   tokenHash: { type: String, required: true, select: false },
+  email: { type: String, lowercase: true, trim: true, maxlength: 254, default: null },
   newEmail: { type: String, lowercase: true, trim: true, maxlength: 254, default: null },
   inviteEmail: { type: String, lowercase: true, trim: true, maxlength: 254, default: null },
   homeId: { type: objectId, ref: 'Home', default: null },
   expiresAt: { type: Date, required: true },
   usedAt: { type: Date, default: null },
+  verifiedAt: { type: Date, default: null },
 }, opts('authtokens'))
 authTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 })
 authTokenSchema.index({ userId: 1, type: 1 })
+authTokenSchema.index({ email: 1, type: 1 })
 authTokenSchema.index({ tokenHash: 1 }, { unique: true })
 
 export const User = mongoose.models.User || mongoose.model('User', userSchema)

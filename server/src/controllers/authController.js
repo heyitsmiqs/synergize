@@ -38,8 +38,29 @@ async function createActionToken({ userId, type, email, urlPath, subject, headin
 
 export async function register(req, res) {
   const body = req.body
+  const email = body.email.trim().toLowerCase()
+  const [emailExists, usernameExists] = await Promise.all([
+    User.exists({ email }),
+    User.exists({ username: body.username.toLowerCase() }),
+  ])
+  if (emailExists) throw new HttpError(409, 'EMAIL_IN_USE', 'An account already uses this email address.')
+  if (usernameExists) throw new HttpError(409, 'USERNAME_IN_USE', 'That username is already in use.')
+
+  const now = new Date()
+  const verification = await AuthToken.findOneAndUpdate({
+    type: 'registration_email',
+    email,
+    tokenHash: hashToken(body.verificationToken),
+    verifiedAt: { $ne: null },
+    usedAt: null,
+    expiresAt: { $gt: now },
+  }, { $set: { usedAt: now } }, { new: true })
+  if (!verification) throw new HttpError(403, 'EMAIL_NOT_VERIFIED', 'Verify this email address before completing registration.')
+
   const user = await User.create({
-    email: body.email,
+    email,
+    emailVerified: true,
+    emailVerifiedAt: verification.verifiedAt,
     username: body.username,
     passwordHash: await bcrypt.hash(body.password, 12),
     firstName: body.firstName,
@@ -52,25 +73,60 @@ export async function register(req, res) {
     privacyAcceptedAt: body.privacyAccepted ? new Date() : null,
   })
 
-  const emailResult = await createActionToken({
-    userId: user._id,
-    type: 'verify_email',
-    email: user.email,
-    urlPath: '/verify-email',
-    subject: 'Verify your Synergize email',
-    heading: 'Verify your email address',
-    message: 'Confirm your email address to finish creating your Synergize account.',
-    actionLabel: 'Verify email',
-  })
-
   return res.status(201).json({
-    message: 'Check your email for a verification link.',
+    message: 'Your email is verified. Your account is ready for sign-in.',
     email: user.email,
-    ...(emailResult.debugUrl ? { debugVerificationUrl: emailResult.debugUrl } : {}),
   })
 }
 
+export async function requestRegistrationVerification(req, res) {
+  const email = req.body.email.trim().toLowerCase()
+  const genericMessage = 'If this address can be used to register, a verification link will be sent shortly.'
+  const recent = await AuthToken.exists({
+    type: 'registration_email',
+    email,
+    createdAt: { $gt: new Date(Date.now() - 60_000) },
+  })
+  if (recent || await User.exists({ email })) return res.json({ message: genericMessage })
+
+  await AuthToken.deleteMany({ type: 'registration_email', email })
+  const token = createOpaqueToken()
+  const challenge = await AuthToken.create({
+    type: 'registration_email',
+    email,
+    tokenHash: hashToken(token),
+    expiresAt: new Date(Date.now() + 60 * 60_000),
+  })
+  const actionUrl = `${process.env.CLIENT_URL.replace(/\/$/, '')}/verify-email?token=${token}`
+  try {
+    const delivery = await sendActionEmail({
+      to: email,
+      subject: 'Verify your Synergize email',
+      heading: 'Verify your email address',
+      message: 'Confirm your email address before continuing your Synergize registration.',
+      actionLabel: 'Verify email',
+      actionUrl,
+    })
+    return res.json({ message: genericMessage, ...(delivery.debugUrl ? { debugVerificationUrl: delivery.debugUrl } : {}) })
+  } catch (error) {
+    await AuthToken.deleteOne({ _id: challenge._id })
+    throw error
+  }
+}
+
 export async function verifyEmail(req, res) {
+  const registrationToken = await AuthToken.findOne({
+    type: 'registration_email',
+    tokenHash: hashToken(req.body.token),
+    usedAt: null,
+    expiresAt: { $gt: new Date() },
+  })
+  if (registrationToken) {
+    registrationToken.verifiedAt ||= new Date()
+    await registrationToken.save()
+    return res.json({ message: 'Your email is verified.', flow: 'registration', email: registrationToken.email })
+  }
+
   const authToken = await AuthToken.findOne({
     type: { $in: ['verify_email', 'change_email'] },
     tokenHash: hashToken(req.body.token),
@@ -94,7 +150,7 @@ export async function verifyEmail(req, res) {
   authToken.usedAt = new Date()
   await authToken.save()
 
-  return res.json({ message: 'Your email is verified.', user: serializeUser(user) })
+  return res.json({ message: 'Your email is verified.', flow: 'account', user: serializeUser(user) })
 }
 
 export async function resendVerification(req, res) {

@@ -1,6 +1,8 @@
 # API route map
 
-Base URL: `http://localhost:5000/api`
+Local base URL: `http://localhost:5000/api` (or `/api` through the Vite proxy).
+
+On Vercel, the same API is available at `/api` on the website's origin.
 
 The API uses bearer access tokens for protected routes and rotates the HTTP-only refresh cookie at `/auth/refresh`. Home data routes check membership before reading or changing home-scoped records. Request validation failures return `400 VALIDATION_ERROR` with field-level details.
 
@@ -8,8 +10,9 @@ The API uses bearer access tokens for protected routes and rotates the HTTP-only
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| POST | `/auth/register` | Create an account and start email verification |
-| POST | `/auth/verify-email` | Verify an email token |
+| POST | `/auth/registration-verification` | Send a verification link before collecting registration details |
+| POST | `/auth/register` | Create an account using its verified email and one-use verification token |
+| POST | `/auth/verify-email` | Verify an email token; registration links continue to personal details |
 | POST | `/auth/resend-verification` | Request another verification link |
 | POST | `/auth/login` | Sign in with username or email |
 | POST | `/auth/refresh` | Refresh the access token from the HTTP-only cookie |

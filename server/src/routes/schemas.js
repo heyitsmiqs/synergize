@@ -10,7 +10,8 @@ export const idParams = z.object({ homeId: objectId })
 export const recordParams = (key) => z.object({ [key]: objectId })
 
 export const registrationBody = z.object({
-  email: z.string().email().max(254),
+  email: z.string().trim().email().max(254),
+  verificationToken: z.string().min(32).max(512),
   username: z.string().trim().min(3).max(30).regex(/^[a-zA-Z0-9_.-]+$/),
   password,
   firstName: z.string().trim().min(1).max(80),
@@ -22,6 +23,7 @@ export const registrationBody = z.object({
   address: z.string().trim().max(300).optional().default(''),
   privacyAccepted: z.boolean().optional().default(false),
 })
+export const registrationVerificationBody = z.object({ email: z.string().trim().email().max(254) })
 
 export const loginBody = z.object({
   identifier: z.string().trim().min(1).max(254),

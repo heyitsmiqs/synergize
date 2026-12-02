@@ -13,7 +13,7 @@ const steps = [
 ]
 
 const stepCopy = [
-  ['Create your account', 'Start with the email address you want to use.'],
+  ['Verify your email', 'Enter your email address. We’ll verify it before asking for your personal information.'],
   ['Tell us about yourself', 'Enter your name as it appears on your account.'],
   ['A little more about you', 'These details help personalize your experience.'],
   ['Choose your sign-in details', 'Create a username and a secure password.'],
@@ -51,6 +51,13 @@ export default function RegisterPage() {
     return <Navigate to={registration.privacyAccepted ? '/onboarding' : '/privacy'} replace />
   }
 
+  const verificationToken = window.sessionStorage.getItem('synergize_registration_verification_token')
+  const verifiedEmail = window.sessionStorage.getItem('synergize_registration_verification_email')
+  const emailVerifiedForDraft = Boolean(verificationToken && verifiedEmail && registration.email?.toLowerCase() === verifiedEmail)
+  if (step > 0 && (registration.step < 1 || !emailVerifiedForDraft)) {
+    return <Navigate to="/register" replace />
+  }
+
   if (registration.step < steps[step].requiredStage) {
     const destination = registration.step < 1
       ? '/register'
@@ -67,7 +74,13 @@ export default function RegisterPage() {
     setForm((current) => ({ ...current, [name]: value }))
     setError('')
     if (name !== 'password' && name !== 'confirmPassword') {
-      setRegistration((current) => ({ ...current, [name]: value }))
+      setRegistration((current) => name === 'email'
+        ? { ...current, email: value, step: 0 }
+        : { ...current, [name]: value })
+      if (name === 'email') {
+        window.sessionStorage.removeItem('synergize_registration_verification_token')
+        window.sessionStorage.removeItem('synergize_registration_verification_email')
+      }
     }
   }
 
@@ -76,8 +89,26 @@ export default function RegisterPage() {
     setError('')
 
     if (step === 0) {
-      setRegistration({ step: 1, email: form.email })
-      navigate('/register/basic-information')
+      if (registration.step >= 1 && registration.email?.toLowerCase() === form.email.trim().toLowerCase() && emailVerifiedForDraft) {
+        navigate('/register/basic-information')
+        return
+      }
+      try {
+        const { data } = await api.post('/auth/registration-verification', { email: form.email })
+        setRegistration((current) => ({ ...current, step: 0, email: form.email }))
+        if (data.debugVerificationUrl) {
+          const token = new URL(data.debugVerificationUrl).searchParams.get('token')
+          const { data: verified } = await api.post('/auth/verify-email', { token })
+          window.sessionStorage.setItem('synergize_registration_verification_token', token)
+          window.sessionStorage.setItem('synergize_registration_verification_email', verified.email.toLowerCase())
+          setRegistration((current) => ({ ...current, step: 1, email: verified.email }))
+          navigate('/register/basic-information')
+        } else {
+          navigate('/verify-email/pending')
+        }
+      } catch (requestError) {
+        setError(apiErrorMessage(requestError))
+      }
       return
     }
 
@@ -110,20 +141,22 @@ export default function RegisterPage() {
       birthdate: registration.birthdate || undefined,
       address: registration.address || '',
       privacyAccepted: false,
+      verificationToken: window.sessionStorage.getItem('synergize_registration_verification_token') || '',
     }
     try {
-      const result = await register(account)
-      if (result.debugVerificationUrl) {
-        const token = new URL(result.debugVerificationUrl).searchParams.get('token')
-        await api.post('/auth/verify-email', { token })
-        await login(account.email, account.password, false)
-        setRegistration({ step: 5, email: account.email, username: account.username, privacyAccepted: false })
-        navigate('/privacy')
-      } else {
-        setRegistration({ step: 1, email: account.email })
-        navigate('/verify-email/pending')
-      }
+      await register(account)
+      window.sessionStorage.removeItem('synergize_registration_verification_token')
+      window.sessionStorage.removeItem('synergize_registration_verification_email')
+      await login(account.email, account.password, false)
+      setRegistration({ step: 5, email: account.email, username: account.username, privacyAccepted: false })
+      navigate('/privacy')
     } catch (requestError) {
+      if (requestError.response?.data?.error?.code === 'EMAIL_NOT_VERIFIED') {
+        window.sessionStorage.removeItem('synergize_registration_verification_token')
+        window.sessionStorage.removeItem('synergize_registration_verification_email')
+        setRegistration((current) => ({ ...current, step: 0 }))
+        navigate('/register')
+      }
       setError(apiErrorMessage(requestError))
     }
   }
@@ -158,6 +191,7 @@ export default function RegisterPage() {
               required
             />
           ) : null}
+          {error && step !== 3 ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
           {step === 1 ? (
             <div className="grid gap-5 sm:grid-cols-2">
               <FormField id="first-name" name="firstName" label="First name *" placeholder="Enter your first name" autoComplete="given-name" value={form.firstName} onChange={update} required />
@@ -218,7 +252,7 @@ export default function RegisterPage() {
             </button>
           ) : <span />}
           <AppButton type="submit" form="register-form">
-            {step === 3 ? 'Continue to privacy policy' : 'Continue'}
+            {step === 0 ? 'Send verification link' : step === 3 ? 'Continue to privacy policy' : 'Continue'}
           </AppButton>
         </div>
       </section>
