@@ -38,87 +38,90 @@ function UtilityRedirect({ utility }) {
 
 function App() {
   return (
-    <Routes>
-      <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
-      <Route path="/register/*" element={<PublicOnly><RegisterPage /></PublicOnly>} />
-      <Route path="/verify-email/pending" element={<VerifyEmailPendingPage />} />
-      <Route path="/verify-email" element={<VerifyEmailPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-      <Route path="/reset-password" element={<ResetPasswordPage />} />
-      <Route path="/privacy" element={<PrivacyPage />} />
-      <Route
-        path="/onboarding"
-        element={<OnboardingGuard><OnboardingPage /></OnboardingGuard>}
-      />
+    <main>
+      <title>Synergize</title>
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<PublicOnly><LoginPage /></PublicOnly>} />
+        <Route path="/register/*" element={<PublicOnly><RegisterPage /></PublicOnly>} />
+        <Route path="/verify-email/pending" element={<VerifyEmailPendingPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route
+          path="/onboarding"
+          element={<OnboardingGuard><OnboardingPage /></OnboardingGuard>}
+        />
 
-      <Route
-        path="/app"
-        element={<AuthenticatedGuard><AppRedirect /></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/homes"
-        element={<AuthenticatedGuard><HomesPage /></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId"
-        element={<AuthenticatedGuard><HomeOwnerGuard><HomeOverviewPage /></HomeOwnerGuard></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId/electricity"
-        element={<AuthenticatedGuard><HomeOwnerGuard><ElectricityDashboardPage /></HomeOwnerGuard></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId/electricity/appliances"
-        element={<AuthenticatedGuard><HomeOwnerGuard><AppliancesPage /></HomeOwnerGuard></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId/electricity/tips"
-        element={<AuthenticatedGuard><HomeOwnerGuard><ElectricityTipsPage /></HomeOwnerGuard></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId/electricity/recommendations"
-        element={<AuthenticatedGuard><UtilityRedirect utility="electricity/tips" /></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId/water"
-        element={<AuthenticatedGuard><HomeOwnerGuard><WaterDashboardPage /></HomeOwnerGuard></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId/water/activities"
-        element={<AuthenticatedGuard><HomeOwnerGuard><WaterActivitiesPage /></HomeOwnerGuard></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId/water/tips"
-        element={<AuthenticatedGuard><HomeOwnerGuard><WaterTipsPage /></HomeOwnerGuard></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId/water/recommendations"
-        element={<AuthenticatedGuard><UtilityRedirect utility="water/tips" /></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId/history"
-        element={<AuthenticatedGuard><HomeOwnerGuard><HistoryPage /></HomeOwnerGuard></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId/advisor"
-        element={<AuthenticatedGuard><HomeOwnerGuard><AdvisorPage /></HomeOwnerGuard></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/h/:homeId/settings"
-        element={<AuthenticatedGuard><HomeOwnerGuard><HomeSettingsPage /></HomeOwnerGuard></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/settings"
-        element={<AuthenticatedGuard><AccountSettingsPage /></AuthenticatedGuard>}
-      />
-      <Route
-        path="/app/about"
-        element={<AuthenticatedGuard><AboutPage /></AuthenticatedGuard>}
-      />
+        <Route
+          path="/app"
+          element={<AuthenticatedGuard><AppRedirect /></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/homes"
+          element={<AuthenticatedGuard><HomesPage /></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId"
+          element={<AuthenticatedGuard><HomeOwnerGuard><HomeOverviewPage /></HomeOwnerGuard></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId/electricity"
+          element={<AuthenticatedGuard><HomeOwnerGuard><ElectricityDashboardPage /></HomeOwnerGuard></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId/electricity/appliances"
+          element={<AuthenticatedGuard><HomeOwnerGuard><AppliancesPage /></HomeOwnerGuard></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId/electricity/tips"
+          element={<AuthenticatedGuard><HomeOwnerGuard><ElectricityTipsPage /></HomeOwnerGuard></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId/electricity/recommendations"
+          element={<AuthenticatedGuard><UtilityRedirect utility="electricity/tips" /></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId/water"
+          element={<AuthenticatedGuard><HomeOwnerGuard><WaterDashboardPage /></HomeOwnerGuard></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId/water/activities"
+          element={<AuthenticatedGuard><HomeOwnerGuard><WaterActivitiesPage /></HomeOwnerGuard></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId/water/tips"
+          element={<AuthenticatedGuard><HomeOwnerGuard><WaterTipsPage /></HomeOwnerGuard></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId/water/recommendations"
+          element={<AuthenticatedGuard><UtilityRedirect utility="water/tips" /></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId/history"
+          element={<AuthenticatedGuard><HomeOwnerGuard><HistoryPage /></HomeOwnerGuard></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId/advisor"
+          element={<AuthenticatedGuard><HomeOwnerGuard><AdvisorPage /></HomeOwnerGuard></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/h/:homeId/settings"
+          element={<AuthenticatedGuard><HomeOwnerGuard><HomeSettingsPage /></HomeOwnerGuard></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/settings"
+          element={<AuthenticatedGuard><AccountSettingsPage /></AuthenticatedGuard>}
+        />
+        <Route
+          path="/app/about"
+          element={<AuthenticatedGuard><AboutPage /></AuthenticatedGuard>}
+        />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </main>
   )
 }
 

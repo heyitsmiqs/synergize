@@ -40,7 +40,7 @@ export default function AppSidebar({ homeId, collapsed = false, onToggle }) {
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         aria-expanded={!collapsed}
       >
-        <img className="size-12 rounded-xl object-contain max-[900px]:size-10" src="/synergize-icon.svg" justify-self-center alt="" />
+        <img className="size-12 rounded-xl object-contain max-[900px]:size-10" src="/synergize-icon.svg" alt="" />
         {!collapsed ? <span className="font-heading text-xl font-extrabold tracking-tight">Synergize</span> : null}
       </button>
       <nav className="mt-8 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto max-[900px]:mt-0 max-[900px]:flex-row max-[900px]:overflow-x-auto max-[600px]:col-span-2 max-[600px]:row-start-2" aria-label="App navigation">

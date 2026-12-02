@@ -5,6 +5,7 @@ import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
 import ProfileAvatar from '../../components/ProfileAvatar'
 import { useApp } from '../../context/AppContext'
+import LandingNavbar from '../../components/LandingNavbar'
 
 export default function OnboardingPage() {
   const navigate = useNavigate()
