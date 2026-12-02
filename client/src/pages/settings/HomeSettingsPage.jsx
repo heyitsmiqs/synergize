@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import AppShell from '../../components/AppShell'
 import AppCard from '../../components/AppCard'
 import AppButton from '../../components/AppButton'
+import AppDialog from '../../components/AppDialog'
 import FormField from '../../components/FormField'
 import PageHeader from '../../components/PageHeader'
 import { useApp } from '../../context/AppContext'
@@ -25,6 +26,8 @@ export default function HomeSettingsPage() {
   const [providers, setProviders] = useState([])
   const [rates, setRates] = useState({ electricity: null, water: null })
   const [error, setError] = useState('')
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [deleteBusy, setDeleteBusy] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -56,9 +59,16 @@ export default function HomeSettingsPage() {
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
   }
 
-  const remove = () => {
-    if (!window.confirm(`Delete ${home?.name}? This cannot be undone.`)) return
-    deleteHome(homeId).then(() => navigate('/app/homes')).catch((requestError) => setError(apiErrorMessage(requestError)))
+  const remove = async (event) => {
+    event.preventDefault()
+    setDeleteBusy(true)
+    setError('')
+    try {
+      await deleteHome(homeId)
+      setDeleteDialogOpen(false)
+      navigate('/app/homes')
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
+    finally { setDeleteBusy(false) }
   }
 
   return (
@@ -112,11 +122,24 @@ export default function HomeSettingsPage() {
             <AppButton type="submit">Save changes</AppButton>
             <button type="button" onClick={() => navigate(-1)}>Cancel</button>
           </div>
-          <button type="button" className="min-h-14.5 [justify-self:start] [border:0] rounded-2xl [background:#c83c3c] p-[0_32px] text-[white] font-semibold cursor-pointer max-[600px]:w-full max-[600px]:justify-self-stretch max-[600px]:p-[0_12px]" onClick={remove}>
+          <button type="button" className="min-h-14.5 [justify-self:start] [border:0] rounded-2xl [background:#c83c3c] p-[0_32px] text-[white] font-semibold cursor-pointer max-[600px]:w-full max-[600px]:justify-self-stretch max-[600px]:p-[0_12px]" onClick={() => { setError(''); setDeleteDialogOpen(true) }}>
             Delete this home
           </button>
-          {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
+          {error && !deleteDialogOpen ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
         </form>
+        {deleteDialogOpen ? (
+          <AppDialog
+            title={`Delete ${home?.name || 'this home'}?`}
+            description="This permanently deletes the home and its related records. This action cannot be undone."
+            onClose={() => setDeleteDialogOpen(false)}
+            onSubmit={remove}
+            submitLabel="Delete home"
+            cancelLabel="Keep home"
+            destructive
+            busy={deleteBusy}
+            error={error}
+          />
+        ) : null}
       </main>
     </AppShell>
   )

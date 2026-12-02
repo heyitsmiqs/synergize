@@ -17,6 +17,8 @@
   --modal-overlay: rgb(32 51 66 / 28%);
   --danger: #b42318;
   --danger-surface: #fef2f2;
+  --tooltip-bg: var(--body);
+  --tooltip-text: var(--surface);
 }
 
 :root.dark {
@@ -119,6 +121,16 @@
     background-image: none;
   }
 
+  option {
+    background-color: var(--surface);
+    color: var(--body);
+  }
+
+  option:checked {
+    background-color: var(--selected-surface);
+    color: var(--body);
+  }
+
   input[type='date'],
   input[type='month'],
   input[type='time'],
@@ -156,9 +168,10 @@
     max-width: 16rem;
     transform: translateY(-50%) translateX(-0.25rem);
     border-radius: 0.625rem;
-    background: var(--body);
+    background: var(--tooltip-bg);
+    border: 1px solid var(--border);
     padding: 0.5rem 0.75rem;
-    color: white;
+    color: var(--tooltip-text);
     content: attr(data-tooltip);
     font-size: var(--text-xs);
     font-weight: 500;
@@ -303,6 +316,10 @@ body {
 .dark input[type='time'],
 .dark input[type='datetime-local'] {
   color-scheme: dark;
+}
+
+.dark select:not([data-native-chevron]) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23aebdc4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 @keyframes advisor-message-in-left {

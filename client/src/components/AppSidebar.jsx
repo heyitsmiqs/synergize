@@ -31,16 +31,16 @@ export default function AppSidebar({ homeId, collapsed = false, onToggle }) {
   }
 
   return (
-    <aside className="sticky top-0 flex h-screen min-w-0 flex-col border-r border-border bg-white px-3 py-4 max-[900px]:z-30 max-[900px]:h-auto max-[900px]:flex-row max-[900px]:items-center max-[900px]:gap-3 max-[900px]:border-r-0 max-[900px]:border-b max-[600px]:grid max-[600px]:grid-cols-[1fr_auto] max-[600px]:grid-rows-[auto_auto]">
+    <aside className="sticky top-0 flex h-screen min-w-0 flex-col border-r z-30 border-border bg-white px-3 py-4 max-[900px]:h-auto max-[900px]:flex-row max-[900px]:items-center max-[900px]:gap-3 max-[900px]:border-r-0 max-[900px]:border-b max-[600px]:grid max-[600px]:grid-cols-[1fr_auto] max-[600px]:grid-rows-[auto_auto]">
       <button
         type="button"
-        className="inline-flex min-w-0 shrink-0 items-center justify-start gap-2 rounded-xl border-0 bg-transparent p-0 text-left text-body"
+        className={`inline-flex min-w-0 shrink-0 items-center gap-2 rounded-xl border-0 bg-transparent p-0 text-left text-body ${ collapsed ? 'justify-center' : 'justify-start'}`}
         onClick={onToggle}
         data-tooltip={collapsed ? 'Expand sidebar' : undefined}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         aria-expanded={!collapsed}
       >
-        <img className="size-12 rounded-xl object-contain max-[900px]:size-10" src="/synergize-icon.svg" alt="" />
+        <img className="size-12 rounded-xl object-contain max-[900px]:size-10" src="/synergize-icon.svg" justify-self-center alt="" />
         {!collapsed ? <span className="font-heading text-xl font-extrabold tracking-tight">Synergize</span> : null}
       </button>
       <nav className="mt-8 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto max-[900px]:mt-0 max-[900px]:flex-row max-[900px]:overflow-x-auto max-[600px]:col-span-2 max-[600px]:row-start-2" aria-label="App navigation">
@@ -57,11 +57,11 @@ export default function AppSidebar({ homeId, collapsed = false, onToggle }) {
               {!collapsed ? <span className="max-[900px]:hidden">{label}</span> : null}
             </NavLink>
             {label === 'Homes' && homeId && !collapsed ? (
-              <div className="ml-10 mt-1 flex flex-col gap-1 max-[900px]:hidden [&_a.active]:text-(--body) [&_a.active]:[background:#f3f6f7] [&_a.active]:font-semibold">
-                <NavLink className="rounded-lg px-3 py-2 text-base text-text hover:bg-page hover:text-body [&.active]:bg-accent [&.active]:text-body" to={`/app/h/${id}/electricity`}>
+              <div className="ml-10 mt-1 flex flex-col gap-1 max-[900px]:hidden [&_a.active]:text-(--body) [&_a.active]:font-semibold">
+                <NavLink className="rounded-lg px-3 py-2 text-base text-text hover:bg-page hover:text-body [&.active]:text-body" to={`/app/h/${id}/electricity`}>
                   Electricity
                 </NavLink>
-                <NavLink className="rounded-lg px-3 py-2 text-base text-text hover:bg-page hover:text-body [&.active]:bg-accent [&.active]:text-body" to={`/app/h/${id}/water`}>
+                <NavLink className="rounded-lg px-3 py-2 text-base text-text hover:bg-page hover:text-body [&.active]:text-body" to={`/app/h/${id}/water`}>
                   Water
                 </NavLink>
               </div>

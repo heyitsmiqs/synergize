@@ -10,7 +10,7 @@ The API uses bearer access tokens for protected routes and rotates the HTTP-only
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| POST | `/auth/registration-verification` | Send a verification link before collecting registration details |
+| POST | `/auth/registration-verification` | Reject an existing account email or send a verification link before collecting registration details |
 | POST | `/auth/register` | Create an account using its verified email and one-use verification token |
 | POST | `/auth/verify-email` | Verify an email token; registration links continue to personal details |
 | POST | `/auth/resend-verification` | Request another verification link |

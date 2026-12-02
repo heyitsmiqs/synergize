@@ -151,7 +151,8 @@ export default function RegisterPage() {
       setRegistration({ step: 5, email: account.email, username: account.username, privacyAccepted: false })
       navigate('/privacy')
     } catch (requestError) {
-      if (requestError.response?.data?.error?.code === 'EMAIL_NOT_VERIFIED') {
+      const errorCode = requestError.response?.data?.error?.code
+      if (errorCode === 'EMAIL_NOT_VERIFIED' || errorCode === 'EMAIL_IN_USE') {
         window.sessionStorage.removeItem('synergize_registration_verification_token')
         window.sessionStorage.removeItem('synergize_registration_verification_email')
         setRegistration((current) => ({ ...current, step: 0 }))
@@ -171,7 +172,7 @@ export default function RegisterPage() {
         <img className="size-10.5 object-contain" src="/landing-icon.svg" alt="" aria-hidden="true" />
         <span>Synergize</span>
       </Link>
-      <section className={`relative z-1 grid gap-8 overflow-hidden rounded-4xl border-2 border-border bg-white p-8 shadow-sm sm:p-12 ${cardWidth}`}>
+      <section className={`relative z-1 grid h-fit w-[min(1000px,calc(100vw-48px))] gap-8 overflow-hidden rounded-4xl border-2 border-border bg-white p-8 shadow-sm sm:p-12 ${cardWidth}`}>
         <header>
           <p className="mb-2 text-base font-semibold uppercase tracking-wide text-text">Step {step + 1} of 4</p>
           <h1 className="mb-2 text-body">{title}</h1>
@@ -230,13 +231,12 @@ export default function RegisterPage() {
                 {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
               </div>
               <aside className="rounded-2xl border border-border bg-page p-6 text-body">
-                <h2 className="mb-4 text-xl font-semibold">Password requirements</h2>
+                <h2 className="mb-4 text-xl font-semibold">Your password should be:</h2>
                 <ul className="m-0 grid gap-2 pl-5 text-base text-text">
                   <li>At least 8 characters</li>
                   <li>Uppercase and lowercase letters</li>
                   <li>At least one symbol (e.g. !, @, #)</li>
                 </ul>
-                <p className="mb-0 mt-5 text-sm text-text">Username: 3–30 characters.</p>
               </aside>
             </div>
           ) : null}
@@ -252,7 +252,7 @@ export default function RegisterPage() {
             </button>
           ) : <span />}
           <AppButton type="submit" form="register-form">
-            {step === 0 ? 'Send verification link' : step === 3 ? 'Continue to privacy policy' : 'Continue'}
+            Continue
           </AppButton>
         </div>
       </section>

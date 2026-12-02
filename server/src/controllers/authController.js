@@ -82,12 +82,16 @@ export async function register(req, res) {
 export async function requestRegistrationVerification(req, res) {
   const email = req.body.email.trim().toLowerCase()
   const genericMessage = 'If this address can be used to register, a verification link will be sent shortly.'
+  if (await User.exists({ email })) {
+    throw new HttpError(409, 'EMAIL_IN_USE', 'An account already uses this email address. Sign in or use a different email.')
+  }
+
   const recent = await AuthToken.exists({
     type: 'registration_email',
     email,
     createdAt: { $gt: new Date(Date.now() - 60_000) },
   })
-  if (recent || await User.exists({ email })) return res.json({ message: genericMessage })
+  if (recent) return res.json({ message: genericMessage })
 
   await AuthToken.deleteMany({ type: 'registration_email', email })
   const token = createOpaqueToken()

@@ -70,7 +70,7 @@ export default function OnboardingPage() {
       </Link>
 
       {step === 0 ? (
-        <section className="relative z-1 grid justify-items-center gap-8 text-center [&_img]:w-22.5 [&_img]:h-22.5 [&_img]:rounded-2xl [&_h1]:m-0 [&_h1]:text-[#151515] [&_h1]:tracking-[-3.2px] [&_p]:m-[-16px_0_0] [&_p]:text-(--text)">
+        <section className="rounded-4xl relative z-1 grid justify-items-center gap-8 text-center [&_img]:w-22.5 [&_img]:h-22.5 [&_img]:rounded-2xl [&_h1]:m-0 [&_h1]:text-[#151515] [&_h1]:tracking-[-3.2px] [&_p]:m-[-16px_0_0] [&_p]:text-(--text)">
           <img src="/synergize-icon.svg" alt="" aria-hidden="true" />
           <h1 className="text-5xl">Let’s get started at Synergize!</h1>
           <p>We’ll begin by setting up your profile and your first Home Profile!</p>
@@ -79,7 +79,7 @@ export default function OnboardingPage() {
       ) : null}
 
       {step === 1 ? (
-        <section className="max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 w-[min(855px,calc(100vw-48px))] min-h-80 flex flex-col justify-center gap-8 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] [&_h1]:text-center max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
+        <section className="rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 w-[min(855px,calc(100vw-48px))] min-h-80 flex flex-col justify-center gap-8 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
           <h1>How would you like to be called?</h1>
           <FormField
             id="nickname"
@@ -103,8 +103,7 @@ export default function OnboardingPage() {
           ) : (
             <ProfileAvatar profile={profile} sizeClassName="max-[600px]:size-45 size-78.25 max-[900px]:size-55" />
           )}
-          <p>{photoName || 'No image selected yet'}</p>
-          <button className="max-[600px]:w-[calc(100vw-24px)] w-150 h-16 [border:1px_solid_#e3e2e2] rounded-2xl [background:white] text-(--text) font-[Inter,sans-serif] font-medium cursor-pointer max-[900px]:w-full" type="button" onClick={() => fileInputRef.current?.click()}>
+          <button className="max-[600px]:w-[calc(100vw-24px)] w-150 h-16 rounded-2xl text-(--text) font-[Inter,sans-serif] font-medium cursor-pointer max-[900px]:w-full" type="button" onClick={() => fileInputRef.current?.click()}>
             {photoName || 'Choose a file (max. 2MB)'}
           </button>
           <input
@@ -192,7 +191,7 @@ export default function OnboardingPage() {
       ) : null}
 
       {step === 5 ? (
-        <section className="max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 w-[min(1483px,calc(100vw-48px))] min-h-207 grid gap-8 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_header_h1]:m-[0_0_12px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-2.4px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
+        <section className="rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 w-[min(1483px,calc(100vw-48px))] min-h-207 grid gap-8 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_header_h1]:m-[0_0_12px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-2.4px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
           <header>
             <h1>Let’s set up your first Home Profile</h1>
             <p>Tell us about your household. You can update these details anytime.</p>
@@ -206,24 +205,24 @@ export default function OnboardingPage() {
               </div>
               <p className="m-[24px_0_0] text-(--text) leading-[1.35]">Each home has its own appliances, activities, rates and bills.<br />You can add more homes later.</p>
             </div>
-            <div className="grid gap-6 [&_article]:[border:1px_solid_var(--border)] [&_article]:rounded-7 [&_article]:p-8">
+            <div className="grid gap-6 [&_article]:rounded-2xl [&_article]:[border:1px_solid_var(--border)] [&_article]:rounded-7 [&_article]:p-8">
               <article>
-                <div className="flex items-center justify-between [&_h2]:m-0 [&_h2]:text-(--body) [&_input]:w-15.5 [&_input]:h-8.5 [&_input]:accent-(--primary)">
+                <div className="flex items-center justify-between [&_h2]:m-0 [&_h2]:text-(--body) [&_input]:w-12 [&_input]:h-6 [&_input]:accent-(--primary) [&_input]:align-center">
                   <h2>Electricity tracking</h2>
                   <label><input type="checkbox" checked={electricityEnabled} onChange={(event) => setElectricityEnabled(event.target.checked)} /></label>
                 </div>
                 <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-[2fr_1fr] gap-8 mt-6 [&_label]:grid [&_label]:gap-2 [&_label]:text-(--text) [&_input]:h-13.5 [&_input]:[border:1px_solid_var(--border)] [&_input]:rounded-xl [&_input]:[background:white] [&_input]:p-[0_13px] [&_input]:text-(--body) [&_input]:font-[Inter,sans-serif] [&_input]:font-medium [&_select]:h-13.5 [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-xl [&_select]:bg-white [&_select]:p-[0_13px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium max-[900px]:grid-cols-[1fr]">
-                  <label><span>Provider</span><select><option>Other — enter own rates</option></select></label>
+                  <label><span>Provider</span><select><option>Other</option></select></label>
                   <label><span>Rate (₱ / kWh)</span><input type="number" min="0" step="0.01" placeholder="Enter your rate" value={electricityRate} onChange={(event) => setElectricityRate(event.target.value)} /></label>
                 </div>
               </article>
               <article>
-                <div className="flex items-center justify-between [&_h2]:m-0 [&_h2]:text-(--body) [&_input]:w-15.5 [&_input]:h-8.5 [&_input]:accent-(--primary)">
+                <div className="flex items-center justify-between [&_h2]:m-0 [&_h2]:text-(--body) [&_input]:w-12 [&_input]:h-6 [&_input]:accent-(--primary)">
                   <h2>Water tracking</h2>
                   <label><input type="checkbox" checked={waterEnabled} onChange={(event) => setWaterEnabled(event.target.checked)} /></label>
                 </div>
                 <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-[2fr_1fr] gap-8 mt-6 [&_label]:grid [&_label]:gap-2 [&_label]:text-(--text) [&_input]:h-13.5 [&_input]:[border:1px_solid_var(--border)] [&_input]:rounded-xl [&_input]:[background:white] [&_input]:p-[0_13px] [&_input]:text-(--body) [&_input]:font-[Inter,sans-serif] [&_input]:font-medium [&_select]:h-13.5 [&_select]:[border:1px_solid_var(--border)] [&_select]:rounded-xl [&_select]:bg-white [&_select]:p-[0_13px] [&_select]:text-(--body) [&_select]:font-[Inter,sans-serif] [&_select]:font-medium max-[900px]:grid-cols-[1fr]">
-                  <label><span>Provider</span><select><option>Other — enter own rates</option></select></label>
+                  <label><span>Provider</span><select><option>Other</option></select></label>
                   <label><span>Rate (₱ / m³)</span><input type="number" min="0" step="0.01" placeholder="Enter your rate" value={waterRate} onChange={(event) => setWaterRate(event.target.value)} /></label>
                 </div>
               </article>

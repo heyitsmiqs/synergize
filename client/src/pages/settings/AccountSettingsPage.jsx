@@ -3,6 +3,7 @@ import { Moon, Settings as SettingsIcon, Sun } from 'lucide-react'
 import AppShell from '../../components/AppShell'
 import AppCard from '../../components/AppCard'
 import AppButton from '../../components/AppButton'
+import AppDialog from '../../components/AppDialog'
 import FormField from '../../components/FormField'
 import SelectField from '../../components/SelectField'
 import PageHeader from '../../components/PageHeader'
@@ -18,6 +19,10 @@ export default function AccountSettingsPage() {
   const [newPassword, setNewPassword] = useState('')
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [dialog, setDialog] = useState(null)
+  const [emailDraft, setEmailDraft] = useState('')
+  const [deletePassword, setDeletePassword] = useState('')
+  const [dialogBusy, setDialogBusy] = useState(false)
   const [avatarUploading, setAvatarUploading] = useState(false)
   const avatarInput = useRef(null)
 
@@ -50,15 +55,22 @@ export default function AccountSettingsPage() {
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
   }
 
-  const changeEmail = async () => {
-    const email = window.prompt('Enter your new email address')
-    if (!email) return
+  const openEmailDialog = () => {
+    setEmailDraft('')
     setError('')
     setNotice('')
+    setDialog('email')
+  }
+
+  const changeEmail = async (event) => {
+    event.preventDefault()
+    setDialogBusy(true)
     try {
-      const { data } = await api.patch('/users/me/email', { email })
+      const { data } = await api.patch('/users/me/email', { email: emailDraft })
       setNotice(data.message)
+      setDialog(null)
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
+    finally { setDialogBusy(false) }
   }
 
   const uploadAvatar = async (event) => {
@@ -81,14 +93,21 @@ export default function AccountSettingsPage() {
     }
   }
 
-  const removeAccount = async () => {
-    if (!window.confirm('Delete your account and every home? This cannot be undone.')) return
-    const password = window.prompt('Enter your password to confirm account deletion')
-    if (!password) return
+  const openDeleteDialog = () => {
+    setDeletePassword('')
+    setError('')
+    setDialog('delete-account')
+  }
+
+  const removeAccount = async (event) => {
+    event.preventDefault()
+    setDialogBusy(true)
     try {
-      await api.delete('/users/me', { data: { password } })
+      await api.delete('/users/me', { data: { password: deletePassword } })
+      setDialog(null)
       await logout()
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
+    finally { setDialogBusy(false) }
   }
 
   return (
@@ -131,12 +150,12 @@ export default function AccountSettingsPage() {
             <AppCard className="rounded-4xl p-8 [&_h2]:mx-0 [&_h2]:mb-6 [&_h2]:text-(--body) grid gap-4 max-[600px]:min-w-0 max-[600px]:p-4.5">
               <h2>Email &amp; security</h2>
               <FormField id="account-email" label="Email address" type="email" value={form.email || ''} readOnly />
-              <div className="[&_button]:[border:0] [&_button]:[background:transparent] [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer flex justify-between text-(--text) max-[600px]:flex-wrap max-[600px]:gap-2"><span>{profile.emailVerified ? 'Verified email' : 'Email not verified'}</span><button type="button" onClick={changeEmail}>Change email →</button></div>
+              <div className="[&_button]:[border:0] [&_button]:[background:transparent] [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer flex justify-between text-(--text) max-[600px]:flex-wrap max-[600px]:gap-2"><span>{profile.emailVerified ? 'Verified email' : 'Email not verified'}</span><button type="button" onClick={openEmailDialog}>Change email →</button></div>
               <FormField id="account-password" label="Current password" type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
               <FormField id="account-new-password" label="New password" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
               <div className="max-[600px]:flex-col max-[600px]:items-stretch flex gap-4 mt-2 max-[600px]:gap-2.5">
                 <AppButton type="button" onClick={updatePassword}>Update password</AppButton>
-                <button type="button" className="h-15 [border:0] rounded-2xl [background:#c83c3c] px-6 text-[white] font-semibold cursor-pointer" onClick={removeAccount}>Delete account</button>
+                <button type="button" className="h-15 [border:0] rounded-2xl [background:#c83c3c] px-6 text-[white] font-semibold cursor-pointer" onClick={openDeleteDialog}>Delete account</button>
               </div>
             </AppCard>
             <AppCard className="rounded-4xl p-8 [&_h2]:mx-0 [&_h2]:mb-6 [&_h2]:text-(--body) max-[600px]:min-w-0 max-[600px]:p-4.5">
@@ -152,8 +171,36 @@ export default function AccountSettingsPage() {
               </div>
             </AppCard>
           </div>
-          {error || notice ? <p className={`m-0 text-sm ${error ? 'text-red-700' : 'text-(--primary)'}`} role={error ? 'alert' : 'status'}>{error || notice}</p> : null}
+          {!dialog && (error || notice) ? <p className={`m-0 text-sm ${error ? 'text-red-700' : 'text-(--primary)'}`} role={error ? 'alert' : 'status'}>{error || notice}</p> : null}
         </form>
+        {dialog === 'email' ? (
+          <AppDialog
+            title="Change email address"
+            description="We’ll send a confirmation link to your new address. Your current address stays in place until you confirm it."
+            onClose={() => setDialog(null)}
+            onSubmit={changeEmail}
+            submitLabel="Send confirmation link"
+            busy={dialogBusy}
+            error={error}
+          >
+            <FormField id="change-email-address" label="New email address" type="email" autoComplete="email" placeholder="you@example.com" value={emailDraft} onChange={(event) => setEmailDraft(event.target.value)} required autoFocus />
+          </AppDialog>
+        ) : null}
+        {dialog === 'delete-account' ? (
+          <AppDialog
+            title="Delete your account?"
+            description="This permanently deletes your account and every home and its related data. This action cannot be undone. Enter your password to confirm."
+            onClose={() => setDialog(null)}
+            onSubmit={removeAccount}
+            submitLabel="Delete account"
+            cancelLabel="Keep account"
+            destructive
+            busy={dialogBusy}
+            error={error}
+          >
+            <FormField id="delete-account-password" label="Password" type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} required autoFocus />
+          </AppDialog>
+        ) : null}
       </main>
     </AppShell>
   )

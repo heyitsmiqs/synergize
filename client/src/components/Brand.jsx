@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 const brandColors = {
   cyan: {
     foreground: '#3e97af',
@@ -25,13 +27,16 @@ export function Brand({ inverted = false, compact = false, color, variant }) {
 
   return (
     <div className="inline-flex items-center gap-2.5" style={{ '--brand-color': palette.foreground }}>
-      <img
+      <Link to="/" className="inline-flex items-center gap-2.5">
+        <img
         className={`h-10 object-contain ${isIcon ? 'w-10' : 'w-auto'}`}
         src={icon}
         alt=""
-        aria-hidden="true"
-      />
-      {selectedVariant === 'logo' && <span className="font-heading text-xl font-extrabold leading-none tracking-tight text-(--brand-color)">Synergize</span>}
+        aria-hidden="true"/>
+        {selectedVariant === 'logo' && <span className="font-heading text-xl font-extrabold leading-none tracking-tight text-(--brand-color)">Synergize</span>}
+       
+      </Link>
+      
     </div>
   )
 }

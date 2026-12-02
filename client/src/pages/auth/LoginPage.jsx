@@ -33,10 +33,10 @@ export default function LoginPage() {
           alt=""
           aria-hidden="true"
         />
-        <h1>Welcome to Synergize</h1>
+        <h1>Welcome</h1>
       </header>
 
-      <form id="login-form" className="grid gap-4" onSubmit={handleSubmit}>
+      <form id="login-form" className="grid gap-6" onSubmit={handleSubmit}>
         <FormField
           id="login-username"
           label="Username or email"
@@ -55,7 +55,7 @@ export default function LoginPage() {
           onChange={(event) => setPassword(event.target.value)}
         />
         <label className="flex items-center gap-2 text-(--body) [&_input]:accent-(--primary)">
-          <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+          <input type="checkbox" className="w-5 h-5" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
           <span>Stay logged in</span>
         </label>
       </form>
