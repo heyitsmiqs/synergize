@@ -1,19 +1,21 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Moon, Settings, Sun } from 'lucide-react'
 import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
+import ProfileAvatar from '../../components/ProfileAvatar'
 import { useApp } from '../../context/AppContext'
 
 export default function OnboardingPage() {
   const navigate = useNavigate()
   const fileInputRef = useRef(null)
-  const { setTheme, completeOnboarding, api, apiErrorMessage } = useApp()
+  const { profile, setProfile, setTheme, completeOnboarding, api, apiErrorMessage } = useApp()
   const [step, setStep] = useState(0)
   const [nickname, setNickname] = useState('')
   const [selectedTheme, setSelectedTheme] = useState('system')
   const [photoName, setPhotoName] = useState('')
   const [photoFile, setPhotoFile] = useState(null)
+  const [photoPreview, setPhotoPreview] = useState('')
   const [homeName, setHomeName] = useState('Family House')
   const [occupants, setOccupants] = useState(4)
   const [floorArea, setFloorArea] = useState(85)
@@ -23,13 +25,18 @@ export default function OnboardingPage() {
   const [waterRate, setWaterRate] = useState('')
   const [error, setError] = useState('')
 
+  useEffect(() => () => {
+    if (photoPreview) URL.revokeObjectURL(photoPreview)
+  }, [photoPreview])
+
   const finish = async () => {
     setError('')
     try {
       if (photoFile) {
         const avatar = new FormData()
         avatar.append('avatar', photoFile)
-        await api.post('/users/me/avatar', avatar)
+        const { data } = await api.post('/users/me/avatar', avatar)
+        setProfile(data.user)
       }
       const homeId = await completeOnboarding({
         nickname,
@@ -91,7 +98,11 @@ export default function OnboardingPage() {
       {step === 2 ? (
         <section className="max-[600px]:w-[calc(100vw-24px)] relative z-1 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] [&_h1]:text-center w-[min(667px,calc(100vw-48px))] grid justify-items-center gap-8 text-center [&_>_p]:m-[-16px_0_0] [&_>_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)]">
           <h1>Select a profile photo</h1>
-          <div className="max-[600px]:w-45 max-[600px]:h-45 w-78.25 h-78.25 grid place-items-center rounded-[50%] [background:radial-gradient(circle_at_30%_30%,#65b4c8,#203342_70%)] text-[white] font-bold max-[900px]:w-55 max-[900px]:h-55">{photoName ? photoName[0]?.toUpperCase() : ''}</div>
+          {photoPreview ? (
+            <img className="max-[600px]:size-45 size-78.25 rounded-full object-cover max-[900px]:size-55" src={photoPreview} alt="Selected profile photo preview" />
+          ) : (
+            <ProfileAvatar profile={profile} sizeClassName="max-[600px]:size-45 size-78.25 max-[900px]:size-55" />
+          )}
           <p>{photoName || 'No image selected yet'}</p>
           <button className="max-[600px]:w-[calc(100vw-24px)] w-150 h-16 [border:1px_solid_#e3e2e2] rounded-2xl [background:white] text-(--text) font-[Inter,sans-serif] font-medium cursor-pointer max-[900px]:w-full" type="button" onClick={() => fileInputRef.current?.click()}>
             {photoName || 'Choose a file (max. 2MB)'}
@@ -101,7 +112,23 @@ export default function OnboardingPage() {
             type="file"
             accept="image/jpeg,image/png,image/webp"
             hidden
-            onChange={(event) => { setPhotoFile(event.target.files?.[0] || null); setPhotoName(event.target.files?.[0]?.name || '') }}
+            onChange={(event) => {
+              const file = event.target.files?.[0] || null
+              if (file && !['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                setError('Upload a JPEG, PNG, or WebP image.')
+                event.target.value = ''
+                return
+              }
+              if (file && file.size > 2 * 1024 * 1024) {
+                setError('Profile images must be 2 MB or smaller.')
+                event.target.value = ''
+                return
+              }
+              setError('')
+              setPhotoFile(file)
+              setPhotoPreview(file ? URL.createObjectURL(file) : '')
+              setPhotoName(file?.name || '')
+            }}
           />
           <div className="max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-8">
             <AppButton onClick={() => setStep(3)}>Continue</AppButton>

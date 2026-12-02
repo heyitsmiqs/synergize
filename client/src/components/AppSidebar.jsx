@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react'
 import { useApp } from '../context/AppContext'
+import ProfileAvatar from './ProfileAvatar'
 
 export default function AppSidebar({ homeId, collapsed = false, onToggle }) {
   const navigate = useNavigate()
@@ -76,7 +77,7 @@ export default function AppSidebar({ homeId, collapsed = false, onToggle }) {
           data-tooltip={collapsed ? 'Account settings' : undefined}
           aria-label="Account settings"
         >
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-base font-semibold text-body">{profile.firstName?.[0] || 'J'}</span>
+        <ProfileAvatar profile={profile} sizeClassName="size-10" />
         {!collapsed ? (
           <span className="flex min-w-0 flex-col max-[900px]:hidden">
             <strong className="truncate text-base font-semibold">{`${profile.firstName || 'Juan'} ${profile.lastName || 'Dela Cruz'}`}</strong>

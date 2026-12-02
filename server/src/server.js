@@ -1,8 +1,8 @@
+import 'dotenv/config'
 import dns from 'node:dns'
 import { connectToDatabase, disconnectFromDatabase } from './config/database.js'
 import app from './app.js'
 import './models/index.js'
-import 'dotenv/config'
 
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 

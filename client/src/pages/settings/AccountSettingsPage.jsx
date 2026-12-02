@@ -6,6 +6,7 @@ import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
 import SelectField from '../../components/SelectField'
 import PageHeader from '../../components/PageHeader'
+import ProfileAvatar from '../../components/ProfileAvatar'
 import { useApp } from '../../context/AppContext'
 
 const normalizeProfile = (value) => ({ ...value, birthdate: value.birthdate ? String(value.birthdate).slice(0, 10) : '' })
@@ -17,6 +18,7 @@ export default function AccountSettingsPage() {
   const [newPassword, setNewPassword] = useState('')
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
+  const [avatarUploading, setAvatarUploading] = useState(false)
   const avatarInput = useRef(null)
 
   const save = async (event) => {
@@ -65,13 +67,18 @@ export default function AccountSettingsPage() {
     const data = new FormData()
     data.append('avatar', file)
     setError('')
+    setNotice('')
+    setAvatarUploading(true)
     try {
       const response = await api.post('/users/me/avatar', data)
       setProfile(response.data.user)
       setForm((current) => ({ ...current, profilePicture: response.data.user.profilePicture }))
       setNotice('Profile photo updated.')
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
-    event.target.value = ''
+    finally {
+      setAvatarUploading(false)
+      event.target.value = ''
+    }
   }
 
   const removeAccount = async () => {
@@ -92,8 +99,10 @@ export default function AccountSettingsPage() {
           <AppCard className="rounded-4xl p-8 [&_h2]:mx-0 [&_h2]:mb-6 [&_h2]:text-(--body) max-[600px]:min-w-0 max-[600px]:p-4.5">
             <h2>Personal details</h2>
             <div className="flex items-center gap-4 mb-6 [&_>_span]:w-13 [&_>_span]:h-13 [&_>_span]:grid [&_>_span]:place-items-center [&_>_span]:rounded-full [&_>_span]:[background:var(--border)] [&_>_span]:text-(--body) [&_button]:[border:0] [&_button]:[background:transparent] [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer">
-              <span>{form.firstName?.[0] || 'J'}</span>
-              <button type="button" onClick={() => avatarInput.current?.click()}>Change profile photo</button>
+              <ProfileAvatar profile={form} sizeClassName="size-13" />
+              <button type="button" disabled={avatarUploading} onClick={() => avatarInput.current?.click()}>
+                {avatarUploading ? 'Uploading photo…' : form.profilePicture?.url ? 'Change profile photo' : 'Upload profile photo'}
+              </button>
               <input ref={avatarInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={uploadAvatar} />
             </div>
             <div className="max-[600px]:grid-cols-[minmax(0,1fr)] grid grid-cols-[1fr_1fr] gap-4">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, LogOut, Settings } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AppSidebar from './AppSidebar'
+import ProfileAvatar from './ProfileAvatar'
 import { useApp } from '../context/AppContext'
 
 export default function AppShell({ homeId, children, collapsed: defaultCollapsed = false }) {
@@ -104,7 +105,7 @@ export default function AppShell({ homeId, children, collapsed: defaultCollapsed
               aria-expanded={accountMenuOpen}
               onClick={() => setAccountMenuOpen((open) => !open)}
             >
-              {profile.firstName?.[0]?.toUpperCase() || 'J'}
+              <ProfileAvatar profile={profile} sizeClassName="size-11" />
             </button>
             {accountMenuOpen ? (
               <div className="absolute right-0 top-full z-50 mt-3 w-72 overflow-hidden rounded-2xl border border-border bg-white p-2 text-body shadow-xl" role="group" aria-label="Account menu">

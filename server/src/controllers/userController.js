@@ -63,10 +63,20 @@ export async function uploadProfileAvatar(req, res) {
   if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
     throw new HttpError(503, 'AVATAR_STORAGE_NOT_CONFIGURED', 'Profile image storage is not configured.')
   }
-  const result = await uploadAvatar(req.file.buffer)
+  let result
+  try {
+    result = await uploadAvatar(req.file.buffer)
+  } catch {
+    throw new HttpError(502, 'AVATAR_UPLOAD_FAILED', 'The profile photo could not be uploaded. Please try again.')
+  }
   const oldPublicId = req.user.profilePicture?.publicId
   req.user.profilePicture = { url: result.secure_url, publicId: result.public_id }
-  await req.user.save()
+  try {
+    await req.user.save()
+  } catch (error) {
+    await cloudinary.uploader.destroy(result.public_id).catch(() => {})
+    throw error
+  }
   if (oldPublicId) await cloudinary.uploader.destroy(oldPublicId).catch(() => {})
   return res.json({ user: serializeUser(req.user) })
 }
