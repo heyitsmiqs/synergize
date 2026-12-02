@@ -4,6 +4,7 @@ import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
 import SelectField from '../../components/SelectField'
 import { useApp } from '../../context/AppContext'
+import LandingNavbar from '../../components/LandingNavbar'
 
 const steps = [
   { path: '/register', requiredStage: 0 },
@@ -168,10 +169,7 @@ export default function RegisterPage() {
   return (
     <main className="relative grid min-h-screen place-items-center overflow-hidden bg-page px-3 py-24">
       <img className="pointer-events-none absolute -top-24 left-[calc(50%-1180px)] h-108.75 w-147.5 max-w-none" src="/landing-background.svg" alt="" aria-hidden="true" />
-      <Link className="absolute left-[clamp(24px,11.67vw,224px)] top-8 z-10 inline-flex items-center gap-2 font-heading text-xl font-extrabold tracking-tight text-body max-[900px]:top-5" to="/" aria-label="Synergize home">
-        <img className="size-10.5 object-contain" src="/landing-icon.svg" alt="" aria-hidden="true" />
-        <span>Synergize</span>
-      </Link>
+      <LandingNavbar withBackground={false} isLanding={false}></LandingNavbar>
       <section className={`relative z-1 grid h-fit w-[min(1000px,calc(100vw-48px))] gap-8 overflow-hidden rounded-4xl border-2 border-border bg-white p-8 shadow-sm sm:p-12 ${cardWidth}`}>
         <header>
           <p className="mb-2 text-base font-semibold uppercase tracking-wide text-text">Step {step + 1} of 4</p>

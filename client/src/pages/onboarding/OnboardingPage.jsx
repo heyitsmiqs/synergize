@@ -65,9 +65,7 @@ export default function OnboardingPage() {
   return (
     <main className="min-h-screen grid place-items-center relative overflow-hidden [background:#f5f5f5]">
       <img className="w-590.25 h-435.25 absolute left-[calc(50%-1180px)] -top-101.5 max-w-none pointer-events-none" src="/landing-background.svg" alt="" aria-hidden="true" />
-      <Link className="flex items-center gap-1.75 absolute z-2 top-9 left-[clamp(24px,11.67vw,224px)] text-xl text-[#1c2a36] font-extrabold tracking-[-1.6px] [&_img]:size-10.5 [&_img]:object-contain max-[900px]:top-5" to="/" aria-label="Synergize home">
-        <img src="/landing-icon.svg" alt="" aria-hidden="true" /><span>Synergize</span>
-      </Link>
+      <LandingNavbar withBackground={false} isLanding={false}></LandingNavbar>
 
       {step === 0 ? (
         <section className="rounded-4xl relative z-1 grid justify-items-center gap-8 text-center [&_img]:w-22.5 [&_img]:h-22.5 [&_img]:rounded-2xl [&_h1]:m-0 [&_h1]:text-[#151515] [&_h1]:tracking-[-3.2px] [&_p]:m-[-16px_0_0] [&_p]:text-(--text)">

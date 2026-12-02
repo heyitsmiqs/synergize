@@ -55,10 +55,11 @@ export default function LandingPage() {
         <img className="h-full w-full bg-repeat-y bg-cover opacity-100" src="/landing-background.svg" alt="" aria-hidden="true" />
       </div>
 
-      <LandingNavbar></LandingNavbar>
+      <LandingNavbar withBackground={true} isLanding={true}></LandingNavbar>
 
       <section className="relative mx-auto grid h-screen w-screen max-w-7xl content-center px-6 py-20">
         <div className="max-w-3xl">
+
           <img className="mb-6 size-14 rounded-2xl" src="/landing-icon.svg" alt="" aria-hidden="true" />
           <h1 className="mb-4 text-6xl font-semibold leading-none tracking-tight text-body">Synergize</h1>
           <p className="mb-6 max-w-2xl text-xl leading-relaxed text-text">

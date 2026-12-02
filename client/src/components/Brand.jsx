@@ -26,10 +26,10 @@ export function Brand({ inverted = false, compact = false, color, variant }) {
   const icon = isIcon ? palette.icon : palette.mark
 
   return (
-    <div className="inline-flex items-center gap-2.5" style={{ '--brand-color': palette.foreground }}>
-      <Link to="/" className="inline-flex items-center gap-2.5">
+    <div className="h-10 inline-flex items-center gap-2.5" style={{ '--brand-color': palette.foreground }}>
+      <Link to="/" className="inline-flex items-center gap-2">
         <img
-        className={`h-10 object-contain ${isIcon ? 'w-10' : 'w-auto'}`}
+        className={`relative -top-0.5 h-8 w-8 object-contain `}
         src={icon}
         alt=""
         aria-hidden="true"/>
