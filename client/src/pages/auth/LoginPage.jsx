@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Eye } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import AuthLayout from '../../components/AuthLayout'
 import AppButton from '../../components/AppButton'
@@ -46,18 +45,15 @@ export default function LoginPage() {
           value={identifier}
           onChange={(event) => setIdentifier(event.target.value)}
         />
-        <div className="relative">
-          <FormField
-            id="login-password"
-            label="Password"
-            type="password"
-            placeholder="Enter your password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          <Eye className="absolute right-4 bottom-5 text-[#96a4aa] pointer-events-none" size={24} aria-hidden="true" />
-        </div>
+        <FormField
+          id="login-password"
+          label="Password"
+          type="password"
+          placeholder="Enter your password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
         <label className="flex items-center gap-2 text-(--body) [&_input]:accent-(--primary)">
           <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
           <span>Stay logged in</span>

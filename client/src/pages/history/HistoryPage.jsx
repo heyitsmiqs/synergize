@@ -107,9 +107,9 @@ export default function HistoryPage() {
               <div className="h-50">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} barCategoryGap="28%">
-                    <XAxis dataKey="month" axisLine={false} tickLine={false} />
+                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--text)' }} />
                     <YAxis hide />
-                    <Bar dataKey="bill" fill="#3e97af" radius={[6, 6, 0, 0]} barSize={44} label={{ position: 'top', formatter: (value) => `₱${value}`, fill: '#203342', fontSize: 14 }} />
+                    <Bar dataKey="bill" fill="var(--primary)" radius={[6, 6, 0, 0]} barSize={44} label={{ position: 'top', formatter: (value) => `₱${value}`, fill: 'var(--body)', fontSize: 14 }} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

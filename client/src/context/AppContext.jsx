@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { api, apiErrorMessage, setAccessToken } from '../api/axios'
 
 const AppContext = createContext(null)
@@ -15,10 +16,11 @@ function readStorage(key, fallback) {
 }
 
 export function AppProvider({ children }) {
+  const { pathname } = useLocation()
   const [authReady, setAuthReady] = useState(false)
   const [authenticated, setAuthenticated] = useState(false)
   const [onboardingCompleted, setOnboardingCompleted] = useState(false)
-  const [theme, setThemeState] = useState(() => readStorage('synergize_theme', 'system'))
+  const [theme, setThemeState] = useState('light')
   const [homes, setHomes] = useState([])
   const [activeHomeId, setActiveHomeId] = useState(() => readStorage('synergize_active_home', ''))
   const [profile, setProfile] = useState({})
@@ -37,7 +39,7 @@ export function AppProvider({ children }) {
         : next.some((home) => home.id === current) ? current
           : next[0]?.id || ''
     })
-    if (user?.preferredTheme) setThemeState(user.preferredTheme)
+    setThemeState(user?.preferredTheme || 'system')
   }, [])
 
   useEffect(() => {
@@ -78,13 +80,22 @@ export function AppProvider({ children }) {
   }, [applySession])
 
   useEffect(() => {
-    localStorage.setItem('synergize_theme', JSON.stringify(theme))
+    const themeEnabled = authenticated && onboardingCompleted && pathname.startsWith('/app')
+    if (!themeEnabled) {
+      document.documentElement.classList.remove('dark')
+      return undefined
+    }
+
     const media = window.matchMedia('(prefers-color-scheme: dark)')
     const updateTheme = () => document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'system' && media.matches))
     updateTheme()
-    media.addEventListener?.('change', updateTheme)
-    return () => media.removeEventListener?.('change', updateTheme)
-  }, [theme])
+    if (media.addEventListener) {
+      media.addEventListener('change', updateTheme)
+      return () => media.removeEventListener('change', updateTheme)
+    }
+    media.addListener?.(updateTheme)
+    return () => media.removeListener?.(updateTheme)
+  }, [authenticated, onboardingCompleted, pathname, theme])
 
   useEffect(() => localStorage.setItem('synergize_active_home', JSON.stringify(activeHomeId)), [activeHomeId])
   useEffect(() => localStorage.setItem('synergize_registration', JSON.stringify(registration)), [registration])
@@ -141,9 +152,10 @@ export function AppProvider({ children }) {
   }, [])
 
   const setTheme = useCallback((nextTheme) => {
+    if (!authenticated || !onboardingCompleted || !pathname.startsWith('/app')) return
     setThemeState(nextTheme)
-    if (authenticated) api.patch('/users/me', { preferredTheme: nextTheme }).then(({ data }) => setProfile(data.user)).catch(() => {})
-  }, [authenticated])
+    api.patch('/users/me', { preferredTheme: nextTheme }).then(({ data }) => setProfile(data.user)).catch(() => {})
+  }, [authenticated, onboardingCompleted, pathname])
 
   const completeOnboarding = useCallback(async ({ nickname, home, rates = {} }) => {
     const { data: homeData } = await api.post('/homes', home)

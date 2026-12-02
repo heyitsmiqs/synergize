@@ -83,12 +83,12 @@ export default function HomeOverviewPage() {
           <div className="h-67.5 mt-6">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} barGap={8}>
-                <CartesianGrid stroke="#e6eaeb" vertical={false} />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} />
-                <YAxis axisLine={false} tickLine={false} />
-                <Tooltip />
-                <Bar dataKey="electricity" fill="#e5a64c" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="water" fill="#3e97af" radius={[6, 6, 0, 0]} />
+                <CartesianGrid stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--text)' }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--text)' }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: 12, color: 'var(--body)' }} labelStyle={{ color: 'var(--body)' }} />
+                <Bar dataKey="electricity" fill="var(--secondary)" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="water" fill="var(--primary)" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

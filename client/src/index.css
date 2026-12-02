@@ -9,6 +9,14 @@
   --border: #d3dbdd;
   --accent: #d9e6ea;
   --page: #f5f7f8;
+  --surface: #ffffff;
+  --muted-surface: #edf0f1;
+  --selected-surface: #edf7f9;
+  --warm-surface: #f2e7d3;
+  --success-surface: #cde4cd;
+  --modal-overlay: rgb(32 51 66 / 28%);
+  --danger: #b42318;
+  --danger-surface: #fef2f2;
 }
 
 :root.dark {
@@ -20,6 +28,14 @@
   --border: #3a4c56;
   --accent: #293e49;
   --page: #14232b;
+  --surface: #20333d;
+  --muted-surface: #293e49;
+  --selected-surface: #304b58;
+  --warm-surface: #473c2e;
+  --success-surface: #294437;
+  --modal-overlay: rgb(0 0 0 / 58%);
+  --danger: #fca5a5;
+  --danger-surface: #512b2b;
   --color-primary: #65bbd0;
   --color-secondary: #efb766;
   --color-body: #e3edf1;
@@ -179,17 +195,74 @@ body {
 }
 
 .dark .bg-white,
-.dark [class*="[background:white]"],
-.dark [class*="[background:#f5f5f5]"],
+.dark [class*="[background:white]"] {
+  background-color: var(--surface) !important;
+}
+
+.dark main[class*="bg-[#f5f5f5]"],
+.dark main[class*="[background:#f5f5f5]"] {
+  background-color: var(--page) !important;
+}
+
+.dark article[class*="[background:#f5f5f5]"] {
+  background-color: var(--muted-surface) !important;
+}
+
+.dark [class*="[&_article]:[background:#f5f5f5]"] article {
+  background-color: var(--muted-surface) !important;
+}
+
+.dark [class*="[&_article]:[background:white]"] article,
+.dark [class*="[&_button]:[background:white]"] button,
+.dark [class*="[&_footer_button:first-child]:[background:white]"] footer button:first-child,
+.dark [class*="[&_input]:[background:white]"] input {
+  background-color: var(--surface) !important;
+}
+
+.dark [class*="[&_button.active]:[background:#edf7f9]"] button.active {
+  background-color: var(--selected-surface) !important;
+}
+
+.dark [class*="[&_a.active]:[background:#f3f6f7]"] a.active {
+  background-color: var(--muted-surface) !important;
+}
+
+.dark [class*="[&_header_button]:[background:#edf0f1]"] header button {
+  background-color: var(--muted-surface) !important;
+}
+
+.dark [class*="[&_>_span]:[background:#cde4cd]"] > span {
+  background-color: var(--success-surface) !important;
+}
+
 .dark [class*="[background:#edf7f9]"] {
-  background-color: var(--color-surface) !important;
+  background-color: var(--selected-surface) !important;
 }
 
 .dark [class*="[background:#edf0f1]"],
 .dark [class*="[background:#f3f6f7]"],
-.dark [class*="[background:linear-gradient(135deg,#edf0f1"] {
-  background-color: var(--accent) !important;
+.dark [class*="[background:linear-gradient(135deg,#edf0f1"],
+.dark [class*="bg-[#eaedee]"] {
+  background-color: var(--muted-surface) !important;
   background-image: none !important;
+}
+
+.dark [class*="#edf0f1"],
+.dark [class*="#e3e2e2"],
+.dark [class*="#aebdc2"] {
+  border-color: var(--border) !important;
+}
+
+.dark [class*="bg-[#f2e7d3]"] {
+  background-color: var(--warm-surface) !important;
+}
+
+.dark [class*="[background:#cde4cd]"] {
+  background-color: var(--success-surface) !important;
+}
+
+.dark [class*="[background:rgba(32,51,66,0.28)]"] {
+  background-color: var(--modal-overlay) !important;
 }
 
 .dark [class*="text-[#203342]"],
@@ -198,12 +271,38 @@ body {
   color: var(--body) !important;
 }
 
+.dark [class*="text-[#96a4aa]"] {
+  color: var(--text) !important;
+}
+
+.dark .text-red-700 {
+  color: var(--danger) !important;
+}
+
+.dark .bg-red-50,
+.dark [class~="hover:bg-red-50"]:hover {
+  background-color: var(--danger-surface) !important;
+}
+
+.dark [class*="[&_h1]:text-[#151515]"] h1,
+.dark [class*="[&_h1]:text-[#1c2a36]"] h1,
+.dark [class*="[&_h2]:text-[#1c2a36]"] h2 {
+  color: var(--body) !important;
+}
+
 .dark input,
 .dark textarea,
 .dark select {
   color: var(--body);
-  background-color: var(--color-surface);
+  background-color: var(--surface);
   border-color: var(--border);
+}
+
+.dark input[type='date'],
+.dark input[type='month'],
+.dark input[type='time'],
+.dark input[type='datetime-local'] {
+  color-scheme: dark;
 }
 
 @keyframes advisor-message-in-left {

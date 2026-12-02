@@ -62,10 +62,10 @@ export default function WaterDashboardPage() {
               <div className="h-61.25 mt-3">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={data} barCategoryGap="35%">
-                    <CartesianGrid stroke="#e6eaeb" vertical={false} />
-                    <XAxis dataKey="month" axisLine={false} tickLine={false} />
-                    <YAxis axisLine={false} tickLine={false} />
-                    <Bar dataKey="value" fill="#3e97af" radius={[8, 8, 0, 0]} barSize={38} />
+                    <CartesianGrid stroke="var(--border)" vertical={false} />
+                    <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--text)' }} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--text)' }} />
+                    <Bar dataKey="value" fill="var(--primary)" radius={[8, 8, 0, 0]} barSize={38} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
