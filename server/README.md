@@ -34,7 +34,7 @@ The health endpoint is `http://localhost:5000/api/health`. The frontend developm
 
 - Email verification, password reset, email change, and home invitations use the Resend API by default. Set `EMAIL_API_KEY` and `EMAIL_FROM`; set `EMAIL_PROVIDER=brevo` to use Brevo. In local development without email credentials, action links are printed to the server console and registration responses include a development verification link.
 - Profile image uploads need `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
-- The AI Advisor needs `AI_API_KEY`; `AI_MODEL` defaults to `gemini-2.5-flash`.
+- The AI Advisor needs `AI_API_KEY`; `AI_MODEL` is set to `gemini-3.5-flash-lite`. 
 - Historical provider rates are maintained in `data/provider-rates.csv`. The file contains headers only; add rates from a cited provider advisory before syncing. No rate values are guessed or bundled.
 
 ## Production database setup

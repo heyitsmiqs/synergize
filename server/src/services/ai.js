@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai'
+import 'dotenv/config'
 
 export async function askAdvisor({ snapshot, history, question }) {
   if (!process.env.AI_API_KEY) {
