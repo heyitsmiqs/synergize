@@ -52,6 +52,7 @@ export const profileBody = z.object({
 
 export const passwordChangeBody = z.object({ currentPassword: z.string().min(1), newPassword: password })
 export const deleteAccountBody = z.object({ password: z.string().min(1) })
+export const restartOnboardingBody = z.object({ password: z.string().min(1) })
 export const emailChangeBody = z.object({ email: z.string().email().max(254) })
 
 export const homeBody = z.object({

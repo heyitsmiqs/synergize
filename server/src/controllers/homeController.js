@@ -30,6 +30,29 @@ export async function createHome(req, res) {
   return res.status(201).json({ home: serializeDocument(home) })
 }
 
+export async function createOnboardingHome(req, res) {
+  const body = req.body
+  await Promise.all([
+    validateProvider('electricity', body.electricityProviderId),
+    validateProvider('water', body.waterProviderId),
+  ])
+  let home
+  if (!req.user.onboardingCompleted) {
+    home = await Home.findOne({ ownerId: req.user._id }).sort({ createdAt: 1 })
+  }
+  if (home) {
+    Object.assign(home, body)
+    await home.save()
+  } else {
+    home = await Home.create({ ...body, ownerId: req.user._id })
+  }
+  if (String(req.user.defaultHomeId) !== String(home._id)) {
+    req.user.defaultHomeId = home._id
+    await req.user.save()
+  }
+  return res.status(201).json({ home: serializeDocument(home) })
+}
+
 export async function getHome(req, res) {
   return res.json({ home: serializeDocument(req.home) })
 }

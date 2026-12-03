@@ -9,6 +9,7 @@ const homeId = validateRequest({ params: idParams })
 
 router.get('/', requireAuth, homes.listHomes)
 router.post('/', requireAuth, validateRequest({ body: homeBody }), homes.createHome)
+router.post('/onboarding', requireAuth, validateRequest({ body: homeBody }), homes.createOnboardingHome)
 router.get('/:homeId', requireAuth, homeId, requireHomeAccess, homes.getHome)
 router.patch('/:homeId', requireAuth, validateRequest({ params: idParams, body: homePatchBody }), requireHomeOwner, homes.updateHome)
 router.delete('/:homeId', requireAuth, homeId, requireHomeOwner, homes.deleteHome)

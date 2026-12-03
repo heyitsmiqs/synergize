@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Moon, Settings as SettingsIcon, Sun } from 'lucide-react'
 import AppShell from '../../components/AppShell'
 import AppCard from '../../components/AppCard'
@@ -13,7 +14,8 @@ import { useApp } from '../../context/AppContext'
 const normalizeProfile = (value) => ({ ...value, birthdate: value.birthdate ? String(value.birthdate).slice(0, 10) : '' })
 
 export default function AccountSettingsPage() {
-  const { profile, setProfile, theme, setTheme, logout, api, apiErrorMessage, notify, runWithLoading } = useApp()
+  const navigate = useNavigate()
+  const { profile, setProfile, theme, setTheme, logout, restartOnboarding, api, apiErrorMessage, notify, runWithLoading } = useApp()
   const [form, setForm] = useState(() => normalizeProfile(profile))
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -21,6 +23,7 @@ export default function AccountSettingsPage() {
   const [dialog, setDialog] = useState(null)
   const [emailDraft, setEmailDraft] = useState('')
   const [deletePassword, setDeletePassword] = useState('')
+  const [restartPassword, setRestartPassword] = useState('')
   const [dialogBusy, setDialogBusy] = useState(false)
   const [avatarUploading, setAvatarUploading] = useState(false)
   const avatarInput = useRef(null)
@@ -94,6 +97,24 @@ export default function AccountSettingsPage() {
     setDialog('delete-account')
   }
 
+  const openRestartDialog = () => {
+    setRestartPassword('')
+    setError('')
+    setDialog('restart-onboarding')
+  }
+
+  const redoOnboarding = async (event) => {
+    event.preventDefault()
+    setDialogBusy(true)
+    try {
+      await restartOnboarding(restartPassword)
+      setDialog(null)
+      notify('Your home setup has been reset.')
+      navigate('/onboarding', { replace: true })
+    } catch (requestError) { setError(apiErrorMessage(requestError)) }
+    finally { setDialogBusy(false) }
+  }
+
   const removeAccount = async (event) => {
     event.preventDefault()
     setDialogBusy(true)
@@ -151,6 +172,7 @@ export default function AccountSettingsPage() {
               <FormField id="account-new-password" label="New password" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
               <div className="max-[600px]:flex-col max-[600px]:items-stretch flex gap-4 mt-2 max-[600px]:gap-2.5">
                 <AppButton type="button" onClick={updatePassword}>Update password</AppButton>
+                <button type="button" className="h-15 rounded-2xl border border-border bg-transparent px-6 font-semibold text-body cursor-pointer" onClick={openRestartDialog}>Redo onboarding</button>
                 <button type="button" className="h-15 [border:0] rounded-2xl [background:#c83c3c] px-6 text-[white] font-semibold cursor-pointer" onClick={openDeleteDialog}>Delete account</button>
               </div>
             </AppCard>
@@ -195,6 +217,21 @@ export default function AccountSettingsPage() {
             error={error}
           >
             <FormField id="delete-account-password" label="Password" type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} required autoFocus />
+          </AppDialog>
+        ) : null}
+        {dialog === 'restart-onboarding' ? (
+          <AppDialog
+            title="Start fresh?"
+            description="This removes all home profiles and their appliances, water activities, bills, rates, and advisor conversations. Your account, email, password, and personal details will stay. You’ll return to onboarding to set up a home again. Enter your password to confirm."
+            onClose={() => setDialog(null)}
+            onSubmit={redoOnboarding}
+            submitLabel="Delete home data and restart"
+            cancelLabel="Keep my data"
+            destructive
+            busy={dialogBusy}
+            error={error}
+          >
+            <FormField id="restart-onboarding-password" label="Password" type="password" autoComplete="current-password" value={restartPassword} onChange={(event) => setRestartPassword(event.target.value)} required autoFocus />
           </AppDialog>
         ) : null}
       </main>

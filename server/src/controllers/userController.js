@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt'
-import { AuthToken, Home, Session, User } from '../models/index.js'
+import { AdvisorConversation, AdvisorMessage, AuthToken, Home, Session, User } from '../models/index.js'
 
 import cloudinary, { uploadAvatar } from '../config/cloudinary.js'
 import { deleteHomeData } from '../services/estimates.js'
@@ -66,7 +66,13 @@ export async function uploadProfileAvatar(req, res) {
   let result
   try {
     result = await uploadAvatar(req.file.buffer)
-  } catch {
+    if (!result?.secure_url || !result?.public_id) throw new Error('Cloudinary returned an incomplete upload result.')
+  } catch (error) {
+    console.error('Cloudinary avatar upload failed:', {
+      name: error?.name || 'UploadError',
+      httpCode: error?.http_code || error?.statusCode,
+      message: error?.message || 'No error message provided.',
+    })
     throw new HttpError(502, 'AVATAR_UPLOAD_FAILED', 'The profile photo could not be uploaded. Please try again.')
   }
   const oldPublicId = req.user.profilePicture?.publicId
@@ -90,7 +96,11 @@ export async function deleteAccount(req, res) {
   const homes = await Home.find({ ownerId: user._id }).select('_id').lean()
   const homeIds = homes.map(({ _id }) => _id)
   await deleteHomeData(homeIds)
+  const conversations = await AdvisorConversation.find({ userId: user._id }).select('_id').lean()
+  const conversationIds = conversations.map(({ _id }) => _id)
   await Promise.all([
+    conversationIds.length ? AdvisorMessage.deleteMany({ conversationId: { $in: conversationIds } }) : Promise.resolve(),
+    AdvisorConversation.deleteMany({ userId: user._id }),
     Home.deleteMany({ ownerId: user._id }),
     Home.updateMany({ 'members.userId': user._id }, { $pull: { members: { userId: user._id } } }),
     Session.deleteMany({ userId: user._id }),
@@ -107,4 +117,30 @@ export async function deleteAccount(req, res) {
     path: '/api/auth',
   })
   return res.status(204).end()
+}
+
+export async function restartOnboarding(req, res) {
+  const user = await User.findById(req.user._id).select('+passwordHash')
+  if (!await bcrypt.compare(req.body.password, user.passwordHash)) {
+    throw new HttpError(400, 'INCORRECT_PASSWORD', 'The password is incorrect.')
+  }
+
+  const homes = await Home.find({ ownerId: user._id }).select('_id').lean()
+  const homeIds = homes.map(({ _id }) => _id)
+  await deleteHomeData(homeIds)
+  const conversations = await AdvisorConversation.find({ userId: user._id }).select('_id').lean()
+  const conversationIds = conversations.map(({ _id }) => _id)
+  await Promise.all([
+    conversationIds.length ? AdvisorMessage.deleteMany({ conversationId: { $in: conversationIds } }) : Promise.resolve(),
+    AdvisorConversation.deleteMany({ userId: user._id }),
+    Home.deleteMany({ ownerId: user._id }),
+    Home.updateMany({ 'members.userId': user._id }, { $pull: { members: { userId: user._id } } }),
+    AuthToken.deleteMany({ type: 'home_invite', $or: [{ userId: user._id }, { homeId: { $in: homeIds } }] }),
+  ])
+
+  user.defaultHomeId = null
+  user.nickname = ''
+  user.onboardingCompleted = false
+  await user.save()
+  return res.json({ user: serializeUser(user) })
 }
