@@ -31,8 +31,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <main className="min-h-screen grid place-items-center relative overflow-hidden [background:#f5f5f5]">
-      <img className="w-590.25 h-435.25 absolute left-[calc(50%-1180px)] -top-101.5 max-w-none pointer-events-none" src="/landing-background.svg" alt="" aria-hidden="true" />
+    <main className="min-h-screen grid place-items-center relative overflow-hidden synergize-background">
       <LandingNavbar withBackground={false} isLanding={false}></LandingNavbar>
       <section className="rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] w-[min(700px,calc(100vw-48px))] flex flex-col gap-12 relative z-1 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [box-shadow:0_4px_25px_rgba(32,51,66,0.05)] max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6 max-w-300 min-h-97.5 [&_form]:max-w-150">
         <Link className="inline-flex items-center gap-2 text-(--primary) font-medium" to="/login"><ArrowLeft size={20} /> Back to login</Link>

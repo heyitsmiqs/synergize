@@ -33,8 +33,7 @@ export default function PrivacyPage() {
   }
 
   return (
-    <main className="min-h-screen grid place-items-center relative overflow-hidden [background:#f5f5f5]">
-      <img className="w-590.25 h-435.25 absolute left-[calc(50%-1180px)] -top-101.5 max-w-none pointer-events-none" src="/landing-background.svg" alt="" aria-hidden="true" />
+    <main className="min-h-screen grid place-items-center relative overflow-hidden synergize-background">
       <LandingNavbar withBackground={false} isLanding={false}></LandingNavbar>
       <section className="rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] w-[min(1526px,calc(100vw-48px))] grid gap-8 relative z-1 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
         <h1>Privacy Policy</h1>

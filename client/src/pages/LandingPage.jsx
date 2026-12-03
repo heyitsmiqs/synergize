@@ -51,15 +51,9 @@ const faqs = [
 export default function LandingPage() {
   return (
     <main className="min-h-screen overflow-hidden bg-white text-body">
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-full overflow-hidden">
-        <img className="h-full w-full bg-repeat-y bg-cover opacity-100" src="/landing-background.svg" alt="" aria-hidden="true" />
-      </div>
-
       <LandingNavbar withBackground={true} isLanding={true}></LandingNavbar>
-
-      <section className="relative mx-auto grid h-screen w-screen max-w-7xl content-center px-6 py-20">
-        <div className="max-w-3xl">
-
+      <section className="synergize-background relative mx-auto grid h-screen w-screen content-center px-6 py-20">
+        <div className="max-w-7xl w-7xl max-[600px]:w-fit justify-self-center">
           <img className="mb-6 size-14 rounded-2xl" src="/landing-icon.svg" alt="" aria-hidden="true" />
           <h1 className="mb-4 text-6xl font-semibold leading-none tracking-tight text-body">Synergize</h1>
           <p className="mb-6 max-w-2xl text-xl leading-relaxed text-text">
@@ -71,7 +65,7 @@ export default function LandingPage() {
       </section>
 
       <section className="mx-auto w-full max-w-7xl px-6 py-20">
-        <div className="max-w-4xl">
+        <div className="w-full">
           <h2 className="text-5xl font-semibold leading-tight tracking-tight text-[#151515]">Know your consumption</h2>
           <p className="mt-4 text-xl leading-relaxed text-text">
             Estimate electricity and water use anytime, and make smarter choices for your household.
@@ -91,7 +85,7 @@ export default function LandingPage() {
       </section>
 
       <section className="mx-auto w-full max-w-7xl px-6 py-20">
-        <div className="max-w-4xl">
+        <div className="w-full">
           <h2 className="text-5xl font-semibold leading-tight tracking-tight text-[#151515]">Get recommendations, save more on bills</h2>
           <p className="mt-4 text-xl leading-relaxed text-text">
             Synergize uses your household setup to suggest practical ways to reduce consumption and monthly bills.
@@ -100,7 +94,7 @@ export default function LandingPage() {
         <div className="mt-12 grid gap-8 rounded-3xl min-h-50 lg:grid-cols-2">
           <div className="rounded-3xl bg-[#f2e7d3] p-6 sm:p-8">
             <div className="mb-6 flex items-center gap-3 text-body"><Zap className="text-secondary" size={28} /><h3 className="text-2xl font-semibold">Electricity</h3></div>
-            <div className="flex flex-wrap gap-3">{recommendations.slice(0, 3).map((item) => <span key={item} className="rounded-full bg-body px-4 py-2 text-base text-white">{item}</span>)}</div>
+            <div className="flex flex-wrap gap-3">{recommendations.slice(0, 3).map((item) => <span key={item} className="rounded-full bg-[#a58b63] px-4 py-2 text-base text-white">{item}</span>)}</div>
           </div>
           <div className="rounded-3xl bg-accent p-6 sm:p-8">
             <div className="mb-6 flex items-center gap-3 text-body"><Droplets className="text-primary" size={28} /><h3 className="text-2xl font-semibold">Water</h3></div>
@@ -123,14 +117,13 @@ export default function LandingPage() {
       </section>
 
       <footer className="relative mt-16 overflow-hidden bg-black px-6 pb-8 pt-28 text-center text-white">
-        <img className="pointer-events-none absolute inset-x-0 top-0 h-24 w-full object-cover" src="/landing-footer.svg" alt="" aria-hidden="true" />
         <div className="relative mx-auto flex max-w-3xl flex-col items-center">
           <p className="text-base text-white/70">Know and save more with</p>
           <h2 className="mt-2 text-6xl font-semibold leading-none tracking-tight">Synergize</h2>
           <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">Your companion for household electricity and water consumption. Know more, spend less.</p>
           <Link className="mt-6" to="/register"><AppButton>Get started</AppButton></Link>
         </div>
-        <div className="relative mx-auto mt-24 flex max-w-7xl flex-wrap justify-between gap-3 border-t border-white/10 pt-6 text-base text-white/60">
+        <div className="relative mx-auto mt-24 flex max-w-7xl flex-wrap justify-between gap-3 border-t border-white/10 pt-6 text-base text-white/60 max-[600px]:flex-col max-[600px]:gap-2">
           <span>© 2026 Synergize. All rights reserved.</span>
           <span>A website of Aldred Mique</span>
         </div>

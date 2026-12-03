@@ -41,8 +41,7 @@ export default function VerifyEmailPendingPage() {
   }
 
   return (
-    <main className="min-h-screen grid place-items-center relative overflow-hidden [background:#f5f5f5]">
-      <img className="w-590.25 h-435.25 absolute left-[calc(50%-1180px)] -top-101.5 max-w-none pointer-events-none" src="/landing-background.svg" alt="" aria-hidden="true" />
+    <main className="min-h-screen grid place-items-center relative overflow-hidden synergize-background">
       <LandingNavbar withBackground={false} isLanding={false}></LandingNavbar>
       <section className="rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] w-[min(900px,calc(100vw-48px))] min-h-102.5 flex flex-col justify-center gap-8 relative z-1 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_header_h1]:m-[0_0_12px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-2.4px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
         <header>

@@ -23,29 +23,29 @@
 
 :root.dark {
   color-scheme: dark;
-  --primary: #65bbd0;
-  --secondary: #efb766;
-  --body: #e3edf1;
-  --text: #aebdc4;
-  --border: #3a4c56;
-  --accent: #293e49;
-  --page: #14232b;
-  --surface: #20333d;
-  --muted-surface: #293e49;
-  --selected-surface: #304b58;
-  --warm-surface: #473c2e;
-  --success-surface: #294437;
-  --modal-overlay: rgb(0 0 0 / 58%);
-  --danger: #fca5a5;
-  --danger-surface: #512b2b;
-  --color-primary: #65bbd0;
-  --color-secondary: #efb766;
-  --color-body: #e3edf1;
-  --color-text: #aebdc4;
-  --color-border: #3a4c56;
-  --color-accent: #293e49;
-  --color-surface: #20333d;
-  --color-page: #14232b;
+  --primary: #7ba5ae;
+  --secondary: #b69a72;
+  --body: #e2e5e6;
+  --text: #a0a8ab;
+  --border: #2a3033;
+  --accent: #202629;
+  --page: #101315;
+  --surface: #171b1e;
+  --muted-surface: #1d2225;
+  --selected-surface: #242c30;
+  --warm-surface: #2c2822;
+  --success-surface: #202a24;
+  --modal-overlay: rgb(0 0 0 / 72%);
+  --danger: #e39a96;
+  --danger-surface: #332222;
+  --color-primary: #7ba5ae;
+  --color-secondary: #b69a72;
+  --color-body: #e2e5e6;
+  --color-text: #a0a8ab;
+  --color-border: #2a3033;
+  --color-accent: #202629;
+  --color-surface: #171b1e;
+  --color-page: #101315;
 }
 
 @theme {
@@ -203,6 +203,257 @@ body {
   font-family: var(--font-body);
 }
 
+.app-shell-content {
+  padding: 0 2rem 2rem;
+}
+
+.app-shell-content > main {
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.auth-page,
+.register-page,
+.onboarding-page {
+  min-height: 100svh;
+  padding-top: 6.5rem;
+  padding-bottom: 2rem;
+  overflow-x: hidden;
+}
+
+.auth-card {
+  width: min(100%, 34.375rem);
+  min-width: 0;
+  min-height: 0;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(1.5rem, 5vw, 3rem);
+}
+
+.register-card {
+  width: min(100%, 47.5rem);
+  min-width: 0;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.register-card-wide {
+  width: min(100%, 62.5rem);
+}
+
+.onboarding-page {
+  padding-right: 1.5rem;
+  padding-left: 1.5rem;
+}
+
+.onboarding-page .onboarding-step {
+  width: min(100%, 92rem);
+  min-width: 0;
+}
+
+/* Shared scrolling behavior for tall forms and bottom-sheet dialogs. */
+.mobile-sheet-backdrop {
+  overscroll-behavior: contain;
+}
+
+.mobile-sheet-panel,
+.utility-action-sheet {
+  max-height: calc(100dvh - 2rem);
+  overflow-x: hidden;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-sheet-panel > header,
+.utility-action-sheet > header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--surface);
+}
+
+.mobile-sheet-panel > form > footer,
+.utility-action-sheet > form > footer,
+.history-action-sheet > form > footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--surface);
+}
+
+.mobile-sheet-panel > form > footer {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 900px) {
+  .onboarding-page {
+    align-content: start;
+    justify-items: center;
+  }
+
+  .onboarding-page .onboarding-step-card {
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 1.5rem !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-shell-content {
+    padding: 1.25rem 1.5rem 2rem;
+  }
+
+  .app-shell-content .app-card {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .auth-page,
+  .register-page {
+    align-content: start;
+    justify-items: center;
+    padding: 6rem 0.75rem 1.5rem;
+  }
+
+  .auth-card,
+  .register-card,
+  .register-card-wide {
+    width: 100%;
+    max-width: none;
+    gap: 1.5rem;
+    padding: 1.25rem;
+  }
+
+  .register-card header h1 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+
+  .register-card > div:last-child {
+    flex-wrap: wrap;
+  }
+
+  .onboarding-page {
+    align-content: start;
+    justify-items: center;
+    gap: 2rem;
+    padding: 6rem 0.75rem 1.5rem;
+  }
+
+  .onboarding-page .onboarding-step {
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+    gap: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .onboarding-page .onboarding-step h1 {
+    font-size: clamp(1.6rem, 7vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+  }
+
+  .onboarding-page .onboarding-step-card {
+    padding: 1.25rem !important;
+  }
+
+  .onboarding-page .onboarding-step-card article {
+    min-width: 0;
+    padding: 1rem;
+  }
+
+  .onboarding-page .onboarding-step-card > div {
+    min-width: 0;
+  }
+
+  .onboarding-page .onboarding-step-card br {
+    display: none;
+  }
+
+  .mobile-sheet-backdrop {
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center;
+    padding: 0 !important;
+  }
+
+  .mobile-sheet-panel,
+  .utility-action-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: min(90dvh, calc(100dvh - env(safe-area-inset-top) - 0.5rem)) !important;
+    margin: 0;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-left: 0 !important;
+    border-radius: 1.5rem 1.5rem 0 0 !important;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .mobile-sheet-panel > header,
+  .utility-action-sheet > header {
+    min-height: 4rem;
+    height: auto !important;
+    padding: 0.875rem 1rem !important;
+  }
+
+  .mobile-sheet-panel > form {
+    gap: 1rem;
+    padding: 1rem !important;
+  }
+
+  .mobile-sheet-panel > form > footer,
+  .history-action-sheet > form > footer,
+  .utility-action-sheet > form > footer {
+    min-height: 4rem;
+    height: auto !important;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom)) !important;
+  }
+
+  .utility-action-sheet > form {
+    display: flex !important;
+    flex-direction: column;
+    min-height: 0 !important;
+  }
+
+  .utility-action-sheet > form > div {
+    flex: 0 0 auto;
+    padding: 1rem !important;
+  }
+
+  .utility-action-sheet .utility-modal__catalog > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .utility-action-sheet .utility-modal__catalog > div button {
+    min-height: 6rem;
+    padding: 0.875rem;
+  }
+
+  .history-action-sheet > form > div {
+    padding: 1rem !important;
+  }
+
+  .history-action-sheet > form {
+    min-width: 0;
+  }
+
+  .app-shell-content {
+    padding: 1rem 1rem 1.5rem;
+  }
+
+  .app-shell-content .app-card {
+    padding: 1.25rem;
+  }
+
+  .app-shell-content > main {
+    padding-bottom: 1.5rem;
+  }
+}
+
 .dark body {
   background: var(--page);
 }
@@ -248,9 +499,7 @@ body {
   background-color: var(--success-surface) !important;
 }
 
-.dark [class*="[background:#edf7f9]"] {
-  background-color: var(--selected-surface) !important;
-}
+
 
 .dark [class*="[background:#edf0f1]"],
 .dark [class*="[background:#f3f6f7]"],
@@ -356,10 +605,90 @@ body {
 .advisor-thinking-dot:nth-child(2) { animation-delay: 120ms; }
 .advisor-thinking-dot:nth-child(3) { animation-delay: 240ms; }
 
+@media (max-width: 900px) {
+  h1,
+  .text-6xl,
+  .text-5xl {
+    font-size: 2.5rem;
+  }
+
+  h2,
+  .text-4xl,
+  .text-3xl {
+    font-size: 1.75rem;
+  }
+
+  h3,
+  h4,
+  h5,
+  h6,
+  .text-2xl {
+    font-size: 1.375rem;
+  }
+}
+
+@media (max-width: 600px) {
+  h1,
+  .text-6xl,
+  .text-5xl {
+    font-size: 1.875rem;
+  }
+
+  h2,
+  .text-4xl,
+  .text-3xl {
+    font-size: 1.5rem;
+  }
+
+  h3,
+  h4,
+  h5,
+  h6,
+  .text-2xl {
+    font-size: 1.25rem;
+  }
+
+  .text-xl { font-size: 1.125rem; }
+  .text-lg { font-size: 1rem; }
+  .text-base { font-size: 0.9375rem; }
+  .text-sm { font-size: 0.875rem; }
+  .text-xs { font-size: 0.75rem; }
+}
+
+.notification-enter {
+  animation: notification-enter 180ms ease-out both;
+}
+
+@keyframes notification-enter {
+  from { opacity: 0; margin-bottom: -0.5rem; }
+  to { opacity: 1; margin-bottom: 0; }
+}
+
+.synergize-loader-icon {
+  animation: synergize-loader-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes synergize-loader-pulse {
+  0%, 100% { opacity: 0.28; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .notification-enter,
+  .synergize-loader-icon {
+    animation: none;
+  }
+
   .advisor-message-assistant,
   .advisor-message-user,
   .advisor-thinking-dot {
     animation: none;
   }
+}
+
+@utility synergize-background {
+  background-image: url("/synergize-background.png");
+  background-repeat: repeat-y;
+  background-size: cover;
+  opacity: 1;
 }

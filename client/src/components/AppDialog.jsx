@@ -43,7 +43,7 @@ export default function AppDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[100] grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
+      className="mobile-sheet-backdrop fixed inset-0 z-[100] grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(event) => event.target === event.currentTarget && !busy && onClose()}
       onKeyDown={(event) => {
@@ -53,7 +53,7 @@ export default function AppDialog({
     >
       <section
         ref={dialogRef}
-        className="w-full max-w-xl overflow-hidden rounded-4xl border border-border bg-white text-body shadow-2xl"
+        className="mobile-sheet-panel w-full max-w-xl overflow-hidden rounded-4xl border border-border bg-white text-body shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

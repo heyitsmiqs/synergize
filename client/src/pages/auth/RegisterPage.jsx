@@ -14,7 +14,7 @@ const steps = [
 ]
 
 const stepCopy = [
-  ['Verify your email', 'Enter your email address. We’ll verify it before asking for your personal information.'],
+  ['Enter your email', 'We will send a verification link to your email address.'],
   ['Tell us about yourself', 'Enter your name as it appears on your account.'],
   ['A little more about you', 'These details help personalize your experience.'],
   ['Choose your sign-in details', 'Create a username and a secure password.'],
@@ -164,16 +164,15 @@ export default function RegisterPage() {
   }
 
   const [title, description] = stepCopy[step]
-  const cardWidth = step === 3 ? 'w-[min(1000px,calc(100vw-48px))]' : 'w-[min(760px,calc(100vw-48px))]'
+  const cardWidth = step === 3 ? 'register-card-wide' : ''
 
   return (
-    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-page px-3 py-24">
-      <img className="pointer-events-none absolute -top-24 left-[calc(50%-1180px)] h-108.75 w-147.5 max-w-none" src="/landing-background.svg" alt="" aria-hidden="true" />
+    <main className="register-page relative grid min-h-screen place-items-center overflow-x-hidden bg-page px-3 py-24 synergize-background">
       <LandingNavbar withBackground={false} isLanding={false}></LandingNavbar>
-      <section className={`relative z-1 grid h-fit w-[min(1000px,calc(100vw-48px))] gap-8 overflow-hidden rounded-4xl border-2 border-border bg-white p-8 shadow-sm sm:p-12 ${cardWidth}`}>
+      <section className={`register-card relative z-1 grid h-fit w-full max-w-[760px] gap-8 rounded-4xl border-2 border-border bg-white p-8 shadow-sm sm:p-12 ${cardWidth}`}>
         <header>
-          <p className="mb-2 text-base font-semibold uppercase tracking-wide text-text">Step {step + 1} of 4</p>
-          <h1 className="mb-2 text-body">{title}</h1>
+          <p className="mb-4 text-base font-semibold uppercase tracking-wide text-text">Step {step + 1} of 4</p>
+          <h1 className="mb-4 text-body tracking-tight">{title}</h1>
           <p className="m-0 text-text">{description}</p>
         </header>
         <form id="register-form" className="grid gap-5" onSubmit={handleSubmit}>

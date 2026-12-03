@@ -6,6 +6,7 @@ import AppCard from '../../components/AppCard'
 import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
 import PageHeader from '../../components/PageHeader'
+import EmptyState from '../../components/EmptyState'
 import { useApp } from '../../context/AppContext'
 import { useApiResource } from '../../api/hooks'
 
@@ -22,7 +23,7 @@ function HomeEstimates({ home }) {
 
 export default function HomesPage() {
   const navigate = useNavigate()
-  const { homes, activeHomeId, setActiveHomeId, addHome, apiErrorMessage } = useApp()
+  const { homes, activeHomeId, setActiveHomeId, addHome, apiErrorMessage, notify } = useApp()
   const [showForm, setShowForm] = useState(false)
   const [name, setName] = useState('')
   const [occupants, setOccupants] = useState(1)
@@ -38,6 +39,7 @@ export default function HomesPage() {
     setError('')
     try {
       const id = await addHome({ name, occupants: Number(occupants), electricityEnabled: true, waterEnabled: true })
+      notify('Home profile created.')
       navigate(`/app/h/${id}`)
     } catch (requestError) {
       setError(apiErrorMessage(requestError))
@@ -46,7 +48,7 @@ export default function HomesPage() {
 
   return (
     <AppShell homeId={activeHomeId} collapsed>
-      <main className="mx-auto w-full max-w-[1370px] min-h-[calc(100vh-84px)] relative">
+      <main className="mx-auto w-full max-w-342.5 min-h-[calc(100vh-84px)] relative">
         <PageHeader
           breadcrumb="Dashboard > Homes"
           title="Homes"
@@ -54,7 +56,7 @@ export default function HomesPage() {
         />
 
         <section className="relative w-full min-w-0">
-          <div className="max-[600px]:flex-col max-[600px]:items-stretch flex items-center justify-between mb-8 [&_h2]:m-0 [&_h2]:text-(--body) [&_h2]:tracking-[-1.2px]">
+          <div className="max-[600px]:flex-col max-[600px]:items-stretch flex items-center justify-between mb-8 [&_h2]:my-4 [&_h2]:text-(--body) [&_h2]:tracking-[-1.2px]">
             <h2>Your home profiles</h2>
             <AppButton onClick={() => setShowForm((value) => !value)}>
               <Plus size={20} /> Add home
@@ -89,8 +91,9 @@ export default function HomesPage() {
           ) : null}
 
           <div className="max-[1200px]:gap-5 max-[600px]:grid-cols-[minmax(0,1fr)] grid grid-cols-2 gap-8 max-[900px]:grid-cols-[minmax(0,1fr)] max-[600px]:gap-4">
+            {homes.length === 0 ? <div className="col-span-full"><EmptyState icon={House} title="No home profiles yet" description="Create a home profile to keep its utilities, appliances, activities, and history together." actionLabel="Create a home" onAction={() => setShowForm(true)} /></div> : null}
             {homes.map((home) => (
-              <AppCard key={home.id} className="min-h-115.5 flex flex-col p-8 rounded-4xl [&_h2]:m-[40px_0_8px] [&_h2]:text-(--body) [&_h2]:tracking-[-1.8px] max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:min-h-0 max-[600px]:p-5 max-[600px]:[&_h2]:mt-6">
+              <AppCard key={home.id} className="min-h-115.5 flex flex-col p-8 rounded-4xl [&_h2]:m-[40px_0_8px] [&_h2]:text-(--body) [&_h2]:tracking-[-1.8px] max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:min-h-0 max-[600px]:p-5  gap-4 max-[600px]:[&_h2]:mt-6">
                 <div className="flex items-center justify-between text-(--body)">
                   <House size={28} />
                   {home.id === activeHomeId ? <span className="rounded-xl [background:var(--accent)] p-[8px_16px] text-(--body) font-semibold">Default home</span> : null}
@@ -101,7 +104,7 @@ export default function HomesPage() {
                 </p>
                 <div className="h-px m-[32px_0] [background:var(--border)]" />
                 <HomeEstimates home={home} />
-                <div className="flex items-center justify-between mt-auto">
+                <div className="flex items-center justify-between mt-auto max-[600px]:my-4">
                   <AppButton onClick={() => openHome(home.id)}>Open home</AppButton>
                   <button
                     type="button"

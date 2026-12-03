@@ -6,6 +6,7 @@ import AppCard from '../../components/AppCard'
 import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
 import PageHeader from '../../components/PageHeader'
+import EmptyState from '../../components/EmptyState'
 import { useApp } from '../../context/AppContext'
 import { api, apiErrorMessage } from '../../api/axios'
 import { useApiResource } from '../../api/hooks'
@@ -15,9 +16,9 @@ const monthlyKwh = (item) => item.quantity * item.ratedWatts / 1000 * item.hours
 
 export default function AppliancesPage() {
   const { homeId } = useParams()
-  const { homes } = useApp()
+  const { homes, notify, runWithLoading } = useApp()
   const home = homes.find((item) => item.id === homeId)
-  const { data: appliances, setData: setAppliances, error: applianceError, reload: reloadAppliances } = useApiResource(`/homes/${homeId}/appliances`, 'appliances')
+  const { data: appliances, setData: setAppliances, loading: appliancesLoading, error: applianceError, reload: reloadAppliances } = useApiResource(`/homes/${homeId}/appliances`, 'appliances')
   const { data: catalog } = useApiResource('/catalog/appliances', 'catalog')
   const [modal, setModal] = useState(null)
   const [editingId, setEditingId] = useState(null)
@@ -50,13 +51,16 @@ export default function AppliancesPage() {
       preferences: { usageTime: form.preference },
     }
     try {
-      if (editingId) {
-        const { data } = await api.patch(`/homes/${homeId}/appliances/${editingId}`, payload)
-        setAppliances((current) => current.map((item) => item.id === editingId ? data.appliance : item))
-      } else {
-        await api.post(`/homes/${homeId}/appliances`, payload)
-        await reloadAppliances()
-      }
+      await runWithLoading(async () => {
+        if (editingId) {
+          const { data } = await api.patch(`/homes/${homeId}/appliances/${editingId}`, payload)
+          setAppliances((current) => current.map((item) => item.id === editingId ? data.appliance : item))
+        } else {
+          await api.post(`/homes/${homeId}/appliances`, payload)
+          await reloadAppliances()
+        }
+      })
+      notify(editingId ? 'Appliance updated.' : 'Appliance added.')
       setModal(null)
       setEditingId(null)
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
@@ -75,12 +79,13 @@ export default function AppliancesPage() {
           description="Fine-tune your appliances and habits for more useful estimates."
           action={<AppButton onClick={() => openModal(false)}>+ Add appliance</AppButton>}
         />
-        <nav className="max-[900px]:overflow-x-auto h-14.5 flex items-end gap-8 [border-bottom:1px_solid_#edf0f1] mb-6 [&_a]:h-14.5 [&_a]:flex [&_a]:items-center [&_a]:[border-bottom:3px_solid_transparent] [&_a]:text-(--text) [&_a]:font-medium [&_a.active]:border-b-(--primary) [&_a.active]:text-(--primary) [&_a.active]:font-semibold max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:max-w-full max-[600px]:gap-5 max-[600px]:overflow-x-auto max-[600px]:[&_a]:flex-[0_0_auto]">
+        <nav className="max-[900px]:overflow-x-auto h-14.5 flex items-end gap-8 [border-bottom:1px_solid_var(--border)] mb-6 [&_a]:h-14.5 [&_a]:flex [&_a]:items-center [&_a]:[border-bottom:3px_solid_transparent] [&_a]:text-(--text) [&_a]:font-medium [&_a.active]:border-b-(--primary) [&_a.active]:text-(--primary) [&_a.active]:font-semibold max-[600px]:w-full max-[600px]:min-w-0 max-[600px]:max-w-full max-[600px]:gap-5 max-[600px]:overflow-x-auto max-[600px]:[&_a]:flex-[0_0_auto]">
           <Link to={`/app/h/${homeId}/electricity`}>Overview</Link>
           <Link className="active" to={`/app/h/${homeId}/electricity/appliances`}>Appliances</Link>
           <Link to={`/app/h/${homeId}/electricity/tips`}>Recommendations</Link>
         </nav>
         <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-3 gap-6 mt-4 max-[900px]:grid-cols-2">
+          {!appliancesLoading && !applianceError && appliances.length === 0 ? <div className="col-span-full"><EmptyState icon={Wind} title="No appliances yet" description="Add the appliances you use at home to start estimating your electricity consumption." actionLabel="Add an appliance" onAction={() => openModal(false)} /></div> : null}
           {appliances.map((item) => {
             const { id, name, quantity: qty, ratedWatts: watts, hoursPerDay: hours, daysPerWeek: days } = item
             const Icon = iconByName[name] || Fan
@@ -95,11 +100,11 @@ export default function AppliancesPage() {
                 <div><dt>Hours/day</dt><dd>{hours} h</dd></div>
                 <div><dt>Days/week</dt><dd>{days}</dd></div>
               </dl>
-              <div className="flex items-center justify-between m-[1em_0] [border-top:1px_solid_#edf0f1] pt-4 [&_strong]:text-(--body) [&_small]:text-(--text) [&_small]:font-medium [&_div]:flex [&_div]:gap-1 [&_button]:w-9 [&_button]:h-9 [&_button]:grid [&_button]:place-items-center [&_button]:[border:0] [&_button]:rounded-lg [&_button]:[background:transparent] [&_button]:text-(--primary) [&_button]:cursor-pointer">
+              <div className="flex items-center justify-between m-[1em_0] [border-top:1px_solid_var(--border)] pt-4 [&_strong]:text-(--body) [&_small]:text-(--text) [&_small]:font-medium [&_div]:flex [&_div]:gap-1 [&_button]:w-9 [&_button]:h-9 [&_button]:grid [&_button]:place-items-center [&_button]:[border:0] [&_button]:rounded-lg [&_button]:[background:transparent] [&_button]:text-(--primary) [&_button]:cursor-pointer">
                 <strong>{monthly.toFixed(2)} kWh <small>/ month</small></strong>
                 <div>
                   <button type="button" aria-label={`Edit ${name}`} onClick={() => { setEditingId(id); setCustom(!item.catalogId); setForm({ name, category: item.category, qty, watts, hours, days, duty: item.dutyCycle, catalogId: item.catalogId || '', preference: item.preferences?.usageTime || 'Evening' }); setModal(true) }}><Pencil size={18} /></button>
-                  <button type="button" aria-label={`Remove ${name}`} onClick={async () => { try { await api.delete(`/homes/${homeId}/appliances/${id}`); setAppliances((current) => current.filter((entry) => entry.id !== id)) } catch (requestError) { setError(apiErrorMessage(requestError)) } }}><Trash2 size={18} /></button>
+                  <button type="button" aria-label={`Remove ${name}`} onClick={async () => { try { await runWithLoading(() => api.delete(`/homes/${homeId}/appliances/${id}`)); setAppliances((current) => current.filter((entry) => entry.id !== id)); notify('Appliance removed.') } catch (requestError) { setError(apiErrorMessage(requestError)) } }}><Trash2 size={18} /></button>
                 </div>
               </div>
             </AppCard>
@@ -109,14 +114,14 @@ export default function AppliancesPage() {
         {applianceError || error ? <p className="m-0 text-sm text-red-700" role="alert">{error || applianceError}</p> : null}
 
         {modal ? (
-          <div className="fixed  z-20 inset-0 grid place-items-center [background:rgba(32,51,66,0.28)] [backdrop-filter:blur(2px)] p-6" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setModal(null)}>
-            <section className="rounded-4xl max-[900px]:[&_form]:grid-cols-[1fr] max-[900px]:[&_form_>_footer]:col-1 w-[min(1180px,calc(100vw-48px))] max-h-[calc(100vh-48px)] overflow-y-auto rounded-7 [background:white] [box-shadow:0_20px_60px_rgba(32,51,66,0.18)] [&_header]:h-22 [&_header]:flex [&_header]:items-center [&_header]:justify-between [&_header]:[border-bottom:1px_solid_#edf0f1] [&_header]:p-[0_32px] [&_header_h1]:m-0 [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-1.6px] [&_header_button]:w-10 [&_header_button]:h-10 [&_header_button]:[border:0] [&_header_button]:rounded-2.5 [&_header_button]:[background:#edf0f1] [&_header_button]:text-(--body) [&_header_button]:cursor-pointer [&_form]:grid [&_form]:grid-cols-[1.15fr_0.85fr] [&_form]:grid-rows-[1fr_auto] [&_form]:min-h-135 [&_form_>_footer]:col-[1/3] [&_form_>_footer]:h-22 [&_form_>_footer]:flex [&_form_>_footer]:items-center [&_form_>_footer]:justify-end [&_form_>_footer]:gap-4 [&_form_>_footer]:[border-top:1px_solid_#edf0f1] [&_form_>_footer]:p-[0_32px] max-[900px]:w-[calc(100vw-24px)]" role="dialog" aria-modal="true" aria-label={custom ? 'Add custom appliance' : 'Add appliance'}>
+          <div className="mobile-sheet-backdrop fixed z-[100] inset-0 grid place-items-center [background:rgba(32,51,66,0.28)] [backdrop-filter:blur(2px)] p-6" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setModal(null)}>
+            <section className="utility-action-sheet rounded-4xl max-[900px]:[&_form]:grid-cols-[1fr] max-[900px]:[&_form_>_footer]:col-1 w-[min(1180px,calc(100vw-48px))] max-h-[calc(100vh-48px)] overflow-y-auto rounded-7 [background:white] [box-shadow:0_20px_60px_rgba(32,51,66,0.18)] [&_header]:h-22 [&_header]:flex [&_header]:items-center [&_header]:justify-between [&_header]:[border-bottom:1px_solid_var(--border)] [&_header]:p-[0_32px] [&_header_h1]:m-0 [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-1.6px] [&_header_button]:w-10 [&_header_button]:h-10 [&_header_button]:[border:0] [&_header_button]:rounded-2.5 [&_header_button]:[background:#edf0f1] [&_header_button]:text-(--body) [&_header_button]:cursor-pointer [&_form]:grid [&_form]:grid-cols-[1.15fr_0.85fr] [&_form]:grid-rows-[1fr_auto] [&_form]:min-h-135 [&_form_>_footer]:col-[1/3] [&_form_>_footer]:h-22 [&_form_>_footer]:flex [&_form_>_footer]:items-center [&_form_>_footer]:justify-end [&_form_>_footer]:gap-4 [&_form_>_footer]:[border-top:1px_solid_var(--border)] [&_form_>_footer]:p-[0_32px] max-[900px]:w-[calc(100vw-24px)]" role="dialog" aria-modal="true" aria-label={custom ? 'Add custom appliance' : 'Add appliance'}>
               <header>
                 <h2>{custom ? 'Add a custom appliance' : 'Add an appliance'}</h2>
                 <AppButton onClick={() => setModal(null)}>×</AppButton>
               </header>
               <form onSubmit={submitModal}>
-                <div className="utility-modal__catalog max-[900px]:[border-right:0] [border-right:1px_solid_#edf0f1] p-[24px_32px]">
+                <div className="utility-modal__catalog max-[900px]:[border-right:0] [border-right:1px_solid_var(--border)] p-[24px_32px]">
                   <label className="w-full h-13.5 block [border:1px_solid_var(--border)] rounded-xl [background:white] p-[0_16px] text-(--body) font-[Inter,sans-serif] font-medium [&_input]:w-full [&_input]:h-full [&_input]:[border:0] [&_input]:[outline:0] [&_input]:[background:transparent] [&_input]:font-[inherit] [&_input]:[font-weight:inherit] [&_input]:[font-style:inherit] [&_input]:leading-[inherit]">
                     <span className="sr-only absolute w-px h-px overflow-hidden [clip:rect(0_0_0_0)]">Search appliances</span>
                     <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search appliances..." />

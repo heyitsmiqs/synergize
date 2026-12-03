@@ -78,7 +78,7 @@ export default function AppShell({ homeId, children, collapsed: defaultCollapsed
         onToggle={() => setCollapsed((value) => !value)}
       />
       <main className="min-w-0">
-        <header className="flex h-19 items-center justify-end gap-4 px-8 max-[900px]:h-16 max-[900px]:px-4">
+        <header className="hidden h-19 items-center justify-end gap-4 px-8 min-[901px]:flex">
           <label className="relative flex h-12 min-w-52 items-center rounded-2xl border border-border text-base text-body shadow-sm transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
             <select
               aria-label="Select home"
@@ -135,7 +135,7 @@ export default function AppShell({ homeId, children, collapsed: defaultCollapsed
             ) : null}
           </div>
         </header>
-        <div className="mx-auto w-full max-w-400 px-8 pb-10 max-[900px]:px-4">{children}</div>
+        <div className="app-shell-content mx-auto w-full max-w-400">{children}</div>
       </main>
     </div>
   )

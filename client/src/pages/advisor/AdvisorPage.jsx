@@ -157,7 +157,7 @@ export default function AdvisorPage() {
           <h1>AI Advisor</h1>
           <p>Ask about your home’s electricity and water use.</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <select aria-label="Previous conversation" value={conversationId} onChange={(event) => event.target.value ? openConversation(event.target.value) : newConversation()} disabled={sending} className="min-h-11 rounded-xl border border-border bg-white px-3 text-body disabled:opacity-60">
+            <select aria-label="Previous conversation" value={conversationId} onChange={(event) => event.target.value ? openConversation(event.target.value) : newConversation()} disabled={sending} className="min-h-11 min-w-80 rounded-xl border border-border bg-white px-3 text-body disabled:opacity-60">
               <option value="">New conversation</option>
               {conversations.map((conversation) => <option key={conversation.id} value={conversation.id}>{conversation.title}</option>)}
             </select>

@@ -13,11 +13,10 @@ import { useApp } from '../../context/AppContext'
 const normalizeProfile = (value) => ({ ...value, birthdate: value.birthdate ? String(value.birthdate).slice(0, 10) : '' })
 
 export default function AccountSettingsPage() {
-  const { profile, setProfile, theme, setTheme, logout, api, apiErrorMessage } = useApp()
+  const { profile, setProfile, theme, setTheme, logout, api, apiErrorMessage, notify, runWithLoading } = useApp()
   const [form, setForm] = useState(() => normalizeProfile(profile))
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
-  const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const [dialog, setDialog] = useState(null)
   const [emailDraft, setEmailDraft] = useState('')
@@ -29,7 +28,6 @@ export default function AccountSettingsPage() {
   const save = async (event) => {
     event.preventDefault()
     setError('')
-    setNotice('')
     const updates = { ...form }
     delete updates.email
     delete updates.profilePicture
@@ -37,28 +35,26 @@ export default function AccountSettingsPage() {
     if (!updates.gender) delete updates.gender
     if (!updates.birthdate) delete updates.birthdate
     try {
-      const { data } = await api.patch('/users/me', updates)
-      setProfile(data.user)
-      setForm(normalizeProfile(data.user))
-      setNotice('Profile saved.')
+      const user = await runWithLoading(() => api.patch('/users/me', updates).then(({ data }) => data.user))
+      setProfile(user)
+      setForm(normalizeProfile(user))
+      notify('Profile saved.')
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
   }
 
   const updatePassword = async () => {
     setError('')
-    setNotice('')
     try {
-      await api.patch('/users/me/password', { currentPassword, newPassword })
+      await runWithLoading(() => api.patch('/users/me/password', { currentPassword, newPassword }))
       setCurrentPassword('')
       setNewPassword('')
-      setNotice('Password updated.')
+      notify('Password updated.')
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
   }
 
   const openEmailDialog = () => {
     setEmailDraft('')
     setError('')
-    setNotice('')
     setDialog('email')
   }
 
@@ -66,8 +62,8 @@ export default function AccountSettingsPage() {
     event.preventDefault()
     setDialogBusy(true)
     try {
-      const { data } = await api.patch('/users/me/email', { email: emailDraft })
-      setNotice(data.message)
+      const { data } = await runWithLoading(() => api.patch('/users/me/email', { email: emailDraft }))
+      notify(data.message)
       setDialog(null)
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
     finally { setDialogBusy(false) }
@@ -79,13 +75,12 @@ export default function AccountSettingsPage() {
     const data = new FormData()
     data.append('avatar', file)
     setError('')
-    setNotice('')
     setAvatarUploading(true)
     try {
-      const response = await api.post('/users/me/avatar', data)
+      const response = await runWithLoading(() => api.post('/users/me/avatar', data))
       setProfile(response.data.user)
       setForm((current) => ({ ...current, profilePicture: response.data.user.profilePicture }))
-      setNotice('Profile photo updated.')
+      notify('Profile photo updated.')
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
     finally {
       setAvatarUploading(false)
@@ -103,8 +98,9 @@ export default function AccountSettingsPage() {
     event.preventDefault()
     setDialogBusy(true)
     try {
-      await api.delete('/users/me', { data: { password: deletePassword } })
+      await runWithLoading(() => api.delete('/users/me', { data: { password: deletePassword } }))
       setDialog(null)
+      notify('Account deleted.')
       await logout()
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
     finally { setDialogBusy(false) }
@@ -150,7 +146,7 @@ export default function AccountSettingsPage() {
             <AppCard className="rounded-4xl p-8 [&_h2]:mx-0 [&_h2]:mb-6 [&_h2]:text-(--body) grid gap-4 max-[600px]:min-w-0 max-[600px]:p-4.5">
               <h2>Email &amp; security</h2>
               <FormField id="account-email" label="Email address" type="email" value={form.email || ''} readOnly />
-              <div className="[&_button]:[border:0] [&_button]:[background:transparent] [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer flex justify-between text-(--text) max-[600px]:flex-wrap max-[600px]:gap-2"><span>{profile.emailVerified ? 'Verified email' : 'Email not verified'}</span><button type="button" onClick={openEmailDialog}>Change email →</button></div>
+              <div className="[&_button]:[border:0] [&_button]:[background:transparent] [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer flex justify-between text-(--text) max-[600px]:flex-wrap max-[600px]:gap-2"><span>{profile.emailVerified ? 'Verified email' : 'Email not verified'}</span><button type="button" onClick={openEmailDialog}>Change email</button></div>
               <FormField id="account-password" label="Current password" type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
               <FormField id="account-new-password" label="New password" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
               <div className="max-[600px]:flex-col max-[600px]:items-stretch flex gap-4 mt-2 max-[600px]:gap-2.5">
@@ -171,7 +167,7 @@ export default function AccountSettingsPage() {
               </div>
             </AppCard>
           </div>
-          {!dialog && (error || notice) ? <p className={`m-0 text-sm ${error ? 'text-red-700' : 'text-(--primary)'}`} role={error ? 'alert' : 'status'}>{error || notice}</p> : null}
+          {!dialog && error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
         </form>
         {dialog === 'email' ? (
           <AppDialog

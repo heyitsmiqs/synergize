@@ -11,7 +11,7 @@ import { useApp } from '../../context/AppContext'
 export default function HomeSettingsPage() {
   const { homeId } = useParams()
   const navigate = useNavigate()
-  const { homes, updateHome, deleteHome, api, apiErrorMessage } = useApp()
+  const { homes, updateHome, deleteHome, api, apiErrorMessage, notify } = useApp()
   const home = homes.find((item) => item.id === homeId)
   const [form, setForm] = useState({
     name: home?.name || '',
@@ -56,6 +56,7 @@ export default function HomeSettingsPage() {
         electricityEnabled: form.electricityEnabled,
         waterEnabled: form.waterEnabled,
       })
+      notify('Home settings saved.')
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
   }
 
@@ -65,6 +66,7 @@ export default function HomeSettingsPage() {
     setError('')
     try {
       await deleteHome(homeId)
+      notify('Home deleted.')
       setDeleteDialogOpen(false)
       navigate('/app/homes')
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
@@ -118,7 +120,7 @@ export default function HomeSettingsPage() {
             <p>{rates.water ? `Current rate: ₱${rates.water.ratePerUnit} / m³` : 'No water rate saved yet.'}</p>
           </AppCard>
 
-          <div className="flex items-center gap-8 max-[600px]:items-stretch max-[600px]:flex-col max-[600px]:gap-2">
+          <div className="flex items-center gap-8 max-[600px]:items-stretch max-[600px]:flex-col max-[600px]:gap-4">
             <AppButton type="submit">Save changes</AppButton>
             <button type="button" onClick={() => navigate(-1)}>Cancel</button>
           </div>

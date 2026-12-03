@@ -1,9 +1,10 @@
 import { Navigate, useParams } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
+import FullScreenLoader from '../components/FullScreenLoader'
 
 export function PublicOnly({ children }) {
   const { authReady, authenticated, onboardingCompleted } = useApp()
-  if (!authReady) return null
+  if (!authReady) return <FullScreenLoader label="Checking your account" />
   if (authenticated && onboardingCompleted) {
     return <Navigate to="/app" replace />
   }
@@ -12,7 +13,7 @@ export function PublicOnly({ children }) {
 
 export function AuthenticatedGuard({ children }) {
   const { authReady, authenticated, onboardingCompleted } = useApp()
-  if (!authReady) return null
+  if (!authReady) return <FullScreenLoader label="Checking your account" />
   if (!authenticated) {
     return <Navigate to="/login" replace />
   }
@@ -24,7 +25,7 @@ export function AuthenticatedGuard({ children }) {
 
 export function OnboardingGuard({ children }) {
   const { authReady, authenticated, onboardingCompleted, registration } = useApp()
-  if (!authReady) return null
+  if (!authReady) return <FullScreenLoader label="Preparing your home" />
   if (!authenticated) {
     return <Navigate to="/login" replace />
   }

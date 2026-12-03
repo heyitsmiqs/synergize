@@ -70,7 +70,7 @@ export default function HomeOverviewPage() {
 
         <div className="grid grid-cols-[minmax(0,1.75fr)_minmax(320px,0.95fr)] gap-6 max-[900px]:grid-cols-[1fr]">
         <AppCard className="min-h-98.5 p-8">
-          <div className="flex justify-between gap-6 [&_h2]:m-0 [&_h2]:text-(--body) [&_h2]:tracking-[-1.2px] [&_p]:m-[6px_0_0] [&_p]:text-(--text)">
+          <div className="flex justify-between gap-6 [&_h2]:m-0 [&_h2]:text-(--body) [&_h2]:tracking-tight [&_p]:m-[6px_0_0] [&_p]:text-(--text)">
             <div>
               <h2>Your utility costs</h2>
               <p>Actual monthly bills</p>
@@ -94,10 +94,10 @@ export default function HomeOverviewPage() {
           </div>
         </AppCard>
 
-        <AppCard className="min-h-98.5 h-full p-8 [&_h2]:m-0 [&_h2]:text-(--body) [&_h2]:tracking-[-1.2px] flex flex-col items-start justify-start [&_strong]:m-[20px_0_8px] [&_strong]:text-(--body) gap-2">
+        <AppCard className="min-h-98.5 h-full p-8 [&_h2]:m-0 [&_h2]:text-(--body) [&_h2]:tracking-tight flex flex-col items-start justify-start [&_strong]:m-[20px_0_8px] [&_strong]:text-(--body) gap-2">
           <h2>{home?.name}</h2>
           <p className="m-[6px_0_0] text-(--text)">Latest actual bill</p>
-          <strong className="text-5xl pb-32">{money((electricity?.latestBill?.amountPhp || 0) + (water?.latestBill?.amountPhp || 0) || null)}</strong>
+          <strong className="text-3xl font-bold tracking-tight pb-32">{money((electricity?.latestBill?.amountPhp || 0) + (water?.latestBill?.amountPhp || 0) || null)}</strong>
           <Link to={`/app/h/${homeId}/history`} className="text-(--primary)">
             <AppButton className="w-full min-h-15.75">
               + Add a monthly bill

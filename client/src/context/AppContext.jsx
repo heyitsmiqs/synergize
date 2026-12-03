@@ -1,7 +1,9 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { api, apiErrorMessage, setAccessToken } from '../api/axios'
+import NotificationToast from '../components/NotificationToast'
+import FullScreenLoader from '../components/FullScreenLoader'
 
 const AppContext = createContext(null)
 let restoreSessionPromise = null
@@ -25,6 +27,31 @@ export function AppProvider({ children }) {
   const [activeHomeId, setActiveHomeId] = useState(() => readStorage('synergize_active_home', ''))
   const [profile, setProfile] = useState({})
   const [registration, setRegistration] = useState(() => readStorage('synergize_registration', { step: 0, email: '' }))
+  const [notification, setNotification] = useState(null)
+  const [loadingCount, setLoadingCount] = useState(0)
+  const notificationTimeout = useRef(null)
+
+  const notify = useCallback((message, type = 'success') => {
+    window.clearTimeout(notificationTimeout.current)
+    setNotification({ id: Date.now(), message, type })
+    notificationTimeout.current = window.setTimeout(() => setNotification(null), 7000)
+  }, [])
+
+  const dismissNotification = useCallback(() => {
+    window.clearTimeout(notificationTimeout.current)
+    setNotification(null)
+  }, [])
+
+  const runWithLoading = useCallback(async (action) => {
+    setLoadingCount((count) => count + 1)
+    try {
+      return await action()
+    } finally {
+      setLoadingCount((count) => Math.max(0, count - 1))
+    }
+  }, [])
+
+  useEffect(() => () => window.clearTimeout(notificationTimeout.current), [])
 
   const applySession = useCallback(({ accessToken, user, homes: nextHomes }) => {
     setAccessToken(accessToken)
@@ -102,16 +129,16 @@ export function AppProvider({ children }) {
 
   const activeHome = useMemo(() => homes.find((home) => home.id === activeHomeId) || homes[0] || null, [activeHomeId, homes])
 
-  const login = useCallback(async (identifier, password, remember = false) => {
+  const login = useCallback(async (identifier, password, remember = false) => runWithLoading(async () => {
     const { data } = await api.post('/auth/login', { identifier, password, remember })
     applySession(data)
     return data
-  }, [applySession])
+  }), [applySession, runWithLoading])
 
-  const register = useCallback(async (account) => {
+  const register = useCallback(async (account) => runWithLoading(async () => {
     const { data } = await api.post('/auth/register', account)
     return data
-  }, [])
+  }), [runWithLoading])
 
   const logout = useCallback(async () => {
     try { await api.post('/auth/logout') } catch { /* clear client session even if the API is unavailable */ }
@@ -124,41 +151,49 @@ export function AppProvider({ children }) {
     setRegistration({ step: 0, email: '' })
   }, [])
 
-  const addHome = useCallback(async (home) => {
+  const addHome = useCallback(async (home) => runWithLoading(async () => {
     const { data } = await api.post('/homes', home)
     const created = data.home
     setHomes((current) => [...current, created])
     setActiveHomeId(created.id)
     return created.id
-  }, [])
+  }), [runWithLoading])
 
-  const updateHome = useCallback(async (id, updates) => {
+  const updateHome = useCallback(async (id, updates) => runWithLoading(async () => {
     const { data } = await api.patch(`/homes/${id}`, updates)
     setHomes((current) => current.map((home) => home.id === id ? data.home : home))
     return data.home
-  }, [])
+  }), [runWithLoading])
 
-  const deleteHome = useCallback(async (id) => {
+  const deleteHome = useCallback(async (id) => runWithLoading(async () => {
     await api.delete(`/homes/${id}`)
     const next = homes.filter((home) => home.id !== id)
     setHomes(next)
     if (activeHomeId === id) setActiveHomeId(next[0]?.id || '')
-  }, [activeHomeId, homes])
+  }), [activeHomeId, homes, runWithLoading])
 
-  const saveProfile = useCallback(async (updates) => {
+  const saveProfile = useCallback(async (updates) => runWithLoading(async () => {
     const { data } = await api.patch('/users/me', updates)
     setProfile(data.user)
     return data.user
-  }, [])
+  }), [runWithLoading])
 
   const setTheme = useCallback((nextTheme) => {
     if (!authenticated || !onboardingCompleted || !pathname.startsWith('/app')) return
     setThemeState(nextTheme)
-    api.patch('/users/me', { preferredTheme: nextTheme }).then(({ data }) => setProfile(data.user)).catch(() => {})
-  }, [authenticated, onboardingCompleted, pathname])
+    return runWithLoading(async () => {
+      try {
+        const { data } = await api.patch('/users/me', { preferredTheme: nextTheme })
+        setProfile(data.user)
+        notify('Appearance updated.')
+      } catch {
+        notify('Could not save your appearance preference.', 'error')
+      }
+    })
+  }, [authenticated, onboardingCompleted, notify, pathname, runWithLoading])
 
-  const completeOnboarding = useCallback(async ({ nickname, home, rates = {} }) => {
-    const { data: homeData } = await api.post('/homes', home)
+  const completeOnboarding = useCallback(async ({ nickname, home, rates = {} }) => runWithLoading(async () => {
+    const { data: homeData } = await api.post('/homes/onboarding', home)
     const effectiveMonth = new Date().toISOString().slice(0, 7)
     await Promise.all(Object.entries(rates).filter(([, value]) => value !== '' && Number(value) > 0).map(([type, value]) =>
       api.put(`/homes/${homeData.home.id}/rates`, { type, effectiveMonth, ratePerUnit: Number(value) }),
@@ -169,7 +204,16 @@ export function AppProvider({ children }) {
     setHomes((current) => [...current, homeData.home])
     setActiveHomeId(homeData.home.id)
     return homeData.home.id
-  }, [])
+  }), [runWithLoading])
+
+  const restartOnboarding = useCallback(async (password) => runWithLoading(async () => {
+    const { data } = await api.post('/users/me/restart-onboarding', { password })
+    setProfile(data.user)
+    setOnboardingCompleted(false)
+    setHomes([])
+    setActiveHomeId('')
+    return data.user
+  }), [runWithLoading])
 
   const value = {
     authReady,
@@ -195,11 +239,20 @@ export function AppProvider({ children }) {
     deleteHome,
     saveProfile,
     completeOnboarding,
+    restartOnboarding,
     api,
     apiErrorMessage,
+    notify,
+    runWithLoading,
   }
 
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>
+  return (
+    <AppContext.Provider value={value}>
+      {children}
+      {notification ? <NotificationToast key={notification.id} notification={notification} onDismiss={dismissNotification} /> : null}
+      {loadingCount > 0 ? <FullScreenLoader /> : null}
+    </AppContext.Provider>
+  )
 }
 
 export function useApp() {
