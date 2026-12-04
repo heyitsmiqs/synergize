@@ -43,7 +43,7 @@ export default function AppDialog({
 
   return (
     <div
-      className="mobile-sheet-backdrop fixed inset-0 z-[100] grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
+      className="mobile-sheet-backdrop fixed inset-0 z-100 grid place-items-center bg-black/45 p-4 backdrop-blur-sm"
       role="presentation"
       onMouseDown={(event) => event.target === event.currentTarget && !busy && onClose()}
       onKeyDown={(event) => {
@@ -71,10 +71,12 @@ export default function AppDialog({
             <X size={20} aria-hidden="true" />
           </button>
         </header>
-        <form className="grid gap-6 p-6 sm:p-8" onSubmit={onSubmit}>
-          {description ? <p id={descriptionId} className="m-0 text-text">{description}</p> : null}
-          {children}
-          {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
+        <form className="grid gap-6 p-6 m:p-8" onSubmit={onSubmit}>
+          <div className="flex flex-col gap-6 p-6">
+            {description ? <p id={descriptionId} className="m-0 text-text">{description}</p> : null}
+            {children}
+            {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
+          </div>
           <footer className="flex flex-wrap justify-end gap-3 border-t border-border pt-5">
             <button
               type="button"

@@ -122,7 +122,7 @@ export default function AppSidebar({ homeId, collapsed = false, onToggle }) {
           {mobileMenuOpen ? (
             <div id="mobile-profile-menu" className="absolute right-0 top-full z-50 mt-3 max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-border bg-white p-3 text-body shadow-xl" aria-label="Profile and navigation">
               <NavLink to="/app/settings" className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-text transition-colors hover:bg-accent hover:text-body">
-                <div className="flex items-center gap-3 border-b w-full border-border px-2 pb-4 pt-1">
+                <div className="flex items-center gap-3 border-b w-full border-border pb-4 pt-4">
                   <ProfileAvatar profile={profile} sizeClassName="size-12" />
                   <div className="min-w-0">
                     <p className="m-0 truncate text-base font-semibold">

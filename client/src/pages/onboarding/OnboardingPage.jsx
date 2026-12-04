@@ -5,7 +5,7 @@ import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
 import ProfileAvatar from '../../components/ProfileAvatar'
 import { useApp } from '../../context/AppContext'
-import LandingNavbar from '../../components/LandingNavbar'
+import Navbar from '../../components/Navbar'
 
 export default function OnboardingPage() {
   const navigate = useNavigate()
@@ -66,19 +66,19 @@ export default function OnboardingPage() {
 
   return (
     <main className="onboarding-page min-h-screen grid place-items-center relative overflow-x-hidden synergize-background">
-      <LandingNavbar withBackground={false} isLanding={false}></LandingNavbar>
+      <Navbar withBackground={false} isLanding={false}></Navbar>
 
       {step === 0 ? (
-        <section className="onboarding-step relative z-1 grid justify-items-center gap-8 text-center [&_img]:w-22.5 [&_img]:h-22.5 [&_img]:rounded-2xl [&_h1]:m-0 [&_h1]:text-[#151515] [&_h1]:tracking-[-3.2px] [&_p]:m-[-16px_0_0] [&_p]:text-(--text)">
+        <section className="onboarding-step relative z-1 grid justify-items-center gap-8 text-center [&_img]:w-22.5 [&_img]:h-22.5 [&_img]:rounded-2xl [&_h1]:text-[#151515] [&_h1]:tracking-[-5%] [&_p]:m-[-16px_0_0] [&_p]:text-(--text)">
           <img src="/synergize-icon.svg" alt="" aria-hidden="true" />
-          <h1 className="text-5xl">Let’s get started at Synergize!</h1>
+          <h1>Let’s get started at Synergize!</h1>
           <p>We’ll begin by setting up your profile and your first Home Profile!</p>
           <AppButton onClick={() => setStep(1)}>Continue</AppButton>
         </section>
       ) : null}
 
       {step === 1 ? (
-        <section className="onboarding-step onboarding-step-card rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 w-[min(855px,calc(100vw-48px))] min-h-80 flex flex-col justify-center gap-8 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
+        <section className="onboarding-step onboarding-step-card align-center rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 max-w-270 min-h-80 flex flex-col justify-center gap-8 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
           <h1>How would you like to be called?</h1>
           <FormField
             id="nickname"
@@ -95,14 +95,14 @@ export default function OnboardingPage() {
       ) : null}
 
       {step === 2 ? (
-        <section className="onboarding-step max-[600px]:w-[calc(100vw-24px)] relative z-1 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] [&_h1]:text-center w-[min(667px,calc(100vw-48px))] grid justify-items-center gap-8 text-center [&_>_p]:m-[-16px_0_0] [&_>_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)]">
+        <section className="onboarding-step max-[600px]:w-screen relative z-1 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] [&_h1]:text-center w-[min(667px,calc(100vw-48px))] grid justify-items-center gap-8 text-center [&_>_p]:m-[-16px_0_0] [&_>_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)]">
           <h1>Select a profile photo</h1>
           {photoPreview ? (
             <img className="max-[600px]:size-45 size-78.25 rounded-full object-cover max-[900px]:size-55" src={photoPreview} alt="Selected profile photo preview" />
           ) : (
-            <ProfileAvatar profile={profile} sizeClassName="max-[600px]:size-45 size-78.25 max-[900px]:size-55" />
+            <ProfileAvatar profile={profile} sizeClassName="text-5xl max-[600px]:size-45 size-78.25 max-[900px]:size-55" />
           )}
-          <button className="max-[600px]:w-[calc(100vw-24px)] w-150 h-16 rounded-2xl text-(--text) font-[Inter,sans-serif] font-medium cursor-pointer max-[900px]:w-full" type="button" onClick={() => fileInputRef.current?.click()}>
+          <button className=" w-150 h-16 rounded-2xl text-(--text) font-[Inter,sans-serif] font-medium cursor-pointer max-[900px]:w-full" type="button" onClick={() => fileInputRef.current?.click()}>
             {photoName || 'Choose a file (max. 2MB)'}
           </button>
           <input
@@ -138,7 +138,7 @@ export default function OnboardingPage() {
       {step === 3 ? (
         <section className="onboarding-step max-[600px]:w-[calc(100vw-24px)] relative z-1 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] [&_h1]:text-center w-[min(972px,calc(100vw-48px))] grid justify-items-center gap-16 max-[900px]:w-[calc(100vw-32px)]">
           <h1>Select your preferred theme</h1>
-          <div className="max-[600px]:grid-cols-[1fr] max-[600px]:w-full max-[600px]:[&_button]:w-full grid grid-cols-[repeat(3,235px)] gap-8 [&_button]:h-58.75 [&_button]:grid [&_button]:place-items-center [&_button]:content-center [&_button]:gap-4 [&_button]:[border:1px_solid_var(--border)] [&_button]:rounded-4xl [&_button]:[background:white] [&_button]:text-(--body) [&_button]:cursor-pointer [&_button.active]:[border:2px_solid_var(--primary)] [&_button.active]:[background:#edf7f9] max-[900px]:grid-cols-[repeat(3,150px)] max-[900px]:[&_button]:h-37.5">
+          <div className="max-[600px]:grid-cols-[1fr] max-[600px]:[&_button]:w-80 max-[600px]:place-items-center grid grid-cols-[repeat(3,235px)] gap-8 max-[600px]:gap-4 max-[600px]:w-full [&_button]:h-58.75 [&_button]:grid [&_button]:place-items-center [&_button]:content-center [&_button]:gap-4 [&_button]:[border:1px_solid_var(--border)] [&_button]:rounded-4xl [&_button]:[background:white] [&_button]:text-(--body) [&_button]:cursor-pointer [&_button.active]:[border:2px_solid_var(--primary)] [&_button.active]:[background:#edf7f9] max-[900px]:grid-cols-[repeat(3,150px)] max-[900px]:[&_button]:h-30">
             {[
               { value: 'light', label: 'Light', icon: Sun },
               { value: 'dark', label: 'Dark', icon: Moon },
@@ -163,12 +163,12 @@ export default function OnboardingPage() {
       ) : null}
 
       {step === 4 ? (
-        <section className="onboarding-step max-[600px]:w-[calc(100vw-24px)] relative z-1 w-[min(1472px,calc(100vw-48px))] grid gap-12 [&_header_h1]:m-[0_0_16px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-3.2px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)]">
+        <section className="onboarding-step max-[600px]:w-[calc(100vw-24px)] p-4 relative z-1 w-[min(1080px,calc(100vw-48px))] max-w-7xl grid gap-6 [&_header_h1]:m-[0_0_16px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-3.2px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)]">
           <header>
             <h1 className="text-5xl">Get to know Synergize</h1>
             <p>Here’s how Synergize helps you understand your household’s consumption.</p>
           </header>
-          <div className="grid grid-cols-4 gap-8 [&_article]:min-h-71.75 [&_article]:[border:1px_solid_var(--border)] [&_article]:rounded-4xl [&_article]:[background:white] [&_article]:p-8 [&_strong]:text-(--primary) [&_h2]:m-[16px_0] [&_h2]:text-(--body) [&_p]:m-0 [&_p]:text-(--text) [&_p]:leading-[1.35] max-[900px]:grid-cols-[1fr]">
+          <div className="grid grid-cols-4 gap-4 [&_article]:min-h-32 [&_article]:[border:1px_solid_var(--border)] [&_article]:rounded-4xl [&_article]:[background:white] [&_article]:p-8 [&_strong]:text-(--primary) [&_h2]:m-[16px_0] [&_h2]:text-(--body) [&_p]:m-0 [&_p]:text-(--text) [&_p]:leading-[1.35] max-[900px]:grid-cols-[1fr]">
             {[
               ['01', 'Electricity', 'Know your appliances and habits. Estimate kWh, see likely costs, and find practical ways to save.'],
               ['02', 'Water', 'Track everyday activities, from showers to laundry. See liters per day and monthly m³.'],
@@ -190,7 +190,7 @@ export default function OnboardingPage() {
       ) : null}
 
       {step === 5 ? (
-        <section className="onboarding-step onboarding-step-card rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 w-[min(1483px,calc(100vw-48px))] min-h-207 grid gap-8 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_header_h1]:m-[0_0_12px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-2.4px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
+        <section className="onboarding-step onboarding-step-card rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] relative z-1 w-[min(1080px,calc(100vw-48px))] max-w-7xl h-fit grid gap-8 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 max-[600px]:p-4 [&_header_h1]:m-[0_0_12px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-2.4px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
           <header>
             <h1>Let’s set up your first Home Profile</h1>
             <p>Tell us about your household. You can update these details anytime.</p>

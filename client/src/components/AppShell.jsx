@@ -113,7 +113,7 @@ export default function AppShell({ homeId, children, collapsed: defaultCollapsed
                   <p className="m-0 truncate text-base font-semibold">
                     {[profile.firstName, profile.middleName, profile.lastName, profile.suffix].filter(Boolean).join(' ') || 'Your account'}
                   </p>
-                  {profile.email ? <p className="m-1 truncate text-sm text-text">{profile.email}</p> : null}
+                  {profile.email ? <p className="truncate text-sm text-text">{profile.email}</p> : null}
                 </div>
                 <button
                   type="button"

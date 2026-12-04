@@ -9,14 +9,15 @@ import PageHeader from '../../components/PageHeader'
 import EmptyState from '../../components/EmptyState'
 import { useApp } from '../../context/AppContext'
 import { useApiResource } from '../../api/hooks'
+import Counter from '../../components/Counter'
 
 function HomeEstimates({ home }) {
   const { data: electricity } = useApiResource(`/homes/${home.id}/electricity/summary`, 'summary', null)
   const { data: water } = useApiResource(`/homes/${home.id}/water/summary`, 'summary', null)
   return (
     <div className="grid grid-cols-[1fr_1fr] gap-8 [&_div]:grid [&_div]:gap-2 [&_strong]:text-(--body) [&_span]:text-(--text) max-[600px]:grid-cols-[minmax(0,1fr)]">
-      {home.electricityEnabled ? <div><strong className="text-2xl">{(electricity?.monthlyKwh || 0).toFixed(1)} kWh</strong><span>Est. electricity / month</span></div> : null}
-      {home.waterEnabled ? <div><strong className="text-2xl">{(water?.dailyLiters || 0).toFixed(0)} liters</strong><span>Est. water / day</span></div> : null}
+      {home.electricityEnabled ? <div><strong className="text-2xl"><Counter value={(electricity?.monthlyKwh || 0).toFixed(1)} duration={500}></Counter> kWh</strong><span>Est. electricity / month</span></div> : null}
+      {home.waterEnabled ? <div><strong className="text-2xl"><Counter value={(water?.dailyLiters || 0).toFixed(0)} duration={500}></Counter> liters</strong><span>Est. water / day</span></div> : null}
     </div>
   )
 }

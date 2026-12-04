@@ -4,7 +4,7 @@ import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
 import SelectField from '../../components/SelectField'
 import { useApp } from '../../context/AppContext'
-import LandingNavbar from '../../components/LandingNavbar'
+import Navbar from '../../components/Navbar'
 
 const steps = [
   { path: '/register', requiredStage: 0 },
@@ -167,9 +167,9 @@ export default function RegisterPage() {
   const cardWidth = step === 3 ? 'register-card-wide' : ''
 
   return (
-    <main className="register-page relative grid min-h-screen place-items-center overflow-x-hidden bg-page px-3 py-24 synergize-background">
-      <LandingNavbar withBackground={false} isLanding={false}></LandingNavbar>
-      <section className={`register-card relative z-1 grid h-fit w-full max-w-[760px] gap-8 rounded-4xl border-2 border-border bg-white p-8 shadow-sm sm:p-12 ${cardWidth}`}>
+    <main className="register-page relative grid min-h-screen place-items-center overflow-x-hidden bg-page px-3 py-3 synergize-background">
+      <Navbar withBackground={false} isLanding={false}></Navbar>
+      <section className={`z-1 grid w-full max-w-270 gap-8 rounded-4xl bg-white p-8 max-[600px]:p-4 sm:p-12 ${cardWidth}`}>
         <header>
           <p className="mb-4 text-base font-semibold uppercase tracking-wide text-text">Step {step + 1} of 4</p>
           <h1 className="mb-4 text-body tracking-tight">{title}</h1>
@@ -227,9 +227,9 @@ export default function RegisterPage() {
                 <FormField id="confirm-password" name="confirmPassword" label="Confirm password *" type="password" placeholder="Enter your password again" autoComplete="new-password" value={form.confirmPassword} onChange={update} required minLength={8} />
                 {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
               </div>
-              <aside className="rounded-2xl border border-border bg-page p-6 text-body">
+              <aside className="rounded-2xl h-fit border border-border bg-page p-6 text-body">
                 <h2 className="mb-4 text-xl font-semibold">Your password should be:</h2>
-                <ul className="m-0 grid gap-2 pl-5 text-base text-text">
+                <ul className="m-0 pl-5 text-base list-disc text-text">
                   <li>At least 8 characters</li>
                   <li>Uppercase and lowercase letters</li>
                   <li>At least one symbol (e.g. !, @, #)</li>

@@ -78,7 +78,7 @@ const rateSchema = new Schema({
   tiers: { type: [tierSchema], default: [] },
   note: { type: String, trim: true, maxlength: 500, default: '' },
 }, opts('rates'))
-rateSchema.index({ homeId: 1, type: 1, effectiveMonth: 1 }, { unique: true })
+rateSchema.index({ homeId: 1, type: 1, effectiveMonth: 1 }, { unique: false })
 
 export const Home = mongoose.models.Home || mongoose.model('Home', homeSchema)
 export const Provider = mongoose.models.Provider || mongoose.model('Provider', providerSchema)

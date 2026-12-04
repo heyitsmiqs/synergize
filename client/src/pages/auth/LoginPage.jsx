@@ -8,33 +8,31 @@ import { useApp } from '../../context/AppContext'
 
 export default function LoginPage() {
   const navigate = useNavigate()
-  const { login, apiErrorMessage } = useApp()
+  const { login, apiErrorMessage, notify } = useApp()
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [remember, setRemember] = useState(true)
-  const [error, setError] = useState('')
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    setError('')
     try {
       const { user } = await login(identifier, password, remember)
       navigate(user.onboardingCompleted ? '/app' : '/privacy', { replace: true })
     } catch (requestError) {
-      setError(apiErrorMessage(requestError))
+      notify(apiErrorMessage(requestError), 'error')
     }
   }
 
   return (
     <AuthLayout title="Login">
-      <header className="grid justify-items-center gap-4 [&_h1]:m-0 [&_h1]:text-[#1c2a36] [&_h1]:font-[Inter,sans-serif] [&_h1]:tracking-[-1.6px] [&_h1]:text-center">
+      <header className="grid justify-items-center gap-4 [&_h2]:text-body [&_h2]:tracking-tight text-center">
         <img
-          className="w-16 h-16 rounded-2xl"
-          src="/synergize-icon.svg"
+          className="w-12 h-12 object-contain rounded-2xl"
+          src="/synergize-mark-black.svg"
           alt=""
           aria-hidden="true"
         />
-        <h1>Welcome</h1>
+        <h2>Sign in to Synergize</h2>
       </header>
 
       <form id="login-form" className="grid gap-6" onSubmit={handleSubmit}>
@@ -60,8 +58,6 @@ export default function LoginPage() {
           <span>Stay logged in</span>
         </label>
       </form>
-      {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
-
       <div className="flex items-center justify-between text-(--primary) font-medium">
         <AppButton type="submit" form="login-form">Login</AppButton>
         <Link to="/forgot-password">Forgot password?</Link>

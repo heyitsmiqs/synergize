@@ -15,7 +15,7 @@ export default function SelectField({
         <select
           id={id}
           data-native-chevron
-          className={`min-h-14 w-full appearance-none rounded-2xl border border-border bg-white px-4 py-3 pr-12 text-base text-body outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 ${selectClassName}`.trim()}
+          className={`min-h-14 w-full appearance-none shadow-none rounded-2xl border border-border bg-white px-4 py-3 pr-12 text-base text-body outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 ${selectClassName}`.trim()}
           {...props}
         >
           {options.map(({ value, label: optionLabel }) => (

@@ -81,7 +81,7 @@ const billSchema = new Schema({
   notes: { type: String, trim: true, maxlength: 1000, default: '' },
   createdBy: { type: objectId, ref: 'User', required: true },
 }, opts('bills'))
-billSchema.index({ homeId: 1, type: 1, billingMonth: 1 }, { unique: true })
+billSchema.index({ homeId: 1, type: 1, billingMonth: 1 }, { unique: false })
 
 export const ApplianceCatalog = mongoose.models.ApplianceCatalog || mongoose.model('ApplianceCatalog', applianceCatalogSchema)
 export const Appliance = mongoose.models.Appliance || mongoose.model('Appliance', applianceSchema)

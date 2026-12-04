@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AppButton from '../../components/AppButton'
 import { useApp } from '../../context/AppContext'
-import LandingNavbar from '../../components/LandingNavbar'
+import Navbar from '../../components/Navbar'
+import NotificationToast from '../../components/NotificationToast'
 
 export default function PrivacyPage() {
   const navigate = useNavigate()
@@ -33,16 +34,16 @@ export default function PrivacyPage() {
   }
 
   return (
-    <main className="min-h-screen grid place-items-center relative overflow-hidden synergize-background">
-      <LandingNavbar withBackground={false} isLanding={false}></LandingNavbar>
-      <section className="rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] w-[min(1526px,calc(100vw-48px))] grid gap-8 relative z-1 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
+    <main className="onboarding-page min-h-screen  grid place-items-center relative overflow-hidden synergize-background">
+      <Navbar withBackground={false} isLanding={false}></Navbar>
+      <section className="rounded-4xl max-[600px]:w-fit max-[600px]:max-h-[calc(100vh-100px)] w-[min(1080px,calc(100vw-48px))] grid gap-8 relative z-0 rounded-12 [background:white] p-12 max-[600px]:p-4 [&_h1]:m-0 [&_h1]:text-(--body) [&_h1]:tracking-[-2.4px] max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
         <h1>Privacy Policy</h1>
-        <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-2 gap-8 [&_article]:min-h-59 [&_article]:rounded-2xl [&_article]:[background:#f5f5f5] [&_article]:p-8 [&_h2]:m-[0_0_16px] [&_h2]:text-(--body) [&_h2]:tracking-[-1.6px] [&_p]:m-0 [&_p]:text-(--text) [&_p]:leading-[1.35] max-[900px]:grid-cols-[1fr]">
+        <div className="max-[600px]:grid-cols-[1fr] grid grid-cols-2 gap-4 [&_article]:min-h-40 [&_article]:rounded-2xl [&_article]:[background:#f5f5f5] max-[600px]:[&_article]:p-4 [&_article]:p-8 [&_h2]:text-(--body) [&_h2]:tracking-[-5%] [&_p]:mt-3 [&_p]:text-(--text) max-[900px]:grid-cols-[1fr]">
           {sections.map(([title, copy]) => (
-            <article key={title}><h2>{title}</h2><p>{copy}</p></article>
+            <article key={title}><h3>{title}</h3><p className="text-base">{copy}</p></article>
           ))}
         </div>
-        <label className="flex items-center gap-4 text-(--text) [&_input]:w-7 [&_input]:h-7 [&_input]:accent-(--primary)">
+        <label className="flex items-center gap-4 text-(--text) [&_input]:w-6 [&_input]:h-6 [&_input]:accent-(--primary)">
           <input type="checkbox" checked={accepted} onChange={(event) => setAccepted(event.target.checked)} />
           <span>I have read and accept this Privacy Policy.</span>
         </label>
@@ -52,7 +53,7 @@ export default function PrivacyPage() {
           </AppButton>
           {!authenticated ? <Link className="font-medium text-primary hover:underline" to="/register">Back to registration</Link> : null}
         </div>
-        {error ? <p className="m-0 text-sm text-red-700" role="alert">{error}</p> : null}
+        {error ? <NotificationToast>{error}</NotificationToast>: null}
       </section>
     </main>
   )

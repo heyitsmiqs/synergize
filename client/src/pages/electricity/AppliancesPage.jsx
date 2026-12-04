@@ -114,7 +114,7 @@ export default function AppliancesPage() {
         {applianceError || error ? <p className="m-0 text-sm text-red-700" role="alert">{error || applianceError}</p> : null}
 
         {modal ? (
-          <div className="mobile-sheet-backdrop fixed z-[100] inset-0 grid place-items-center [background:rgba(32,51,66,0.28)] [backdrop-filter:blur(2px)] p-6" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setModal(null)}>
+          <div className="mobile-sheet-backdrop fixed z-100 inset-0 grid place-items-center [background:rgba(32,51,66,0.28)] [backdrop-filter:blur(2px)] p-6" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setModal(null)}>
             <section className="utility-action-sheet rounded-4xl max-[900px]:[&_form]:grid-cols-[1fr] max-[900px]:[&_form_>_footer]:col-1 w-[min(1180px,calc(100vw-48px))] max-h-[calc(100vh-48px)] overflow-y-auto rounded-7 [background:white] [box-shadow:0_20px_60px_rgba(32,51,66,0.18)] [&_header]:h-22 [&_header]:flex [&_header]:items-center [&_header]:justify-between [&_header]:[border-bottom:1px_solid_var(--border)] [&_header]:p-[0_32px] [&_header_h1]:m-0 [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-1.6px] [&_header_button]:w-10 [&_header_button]:h-10 [&_header_button]:[border:0] [&_header_button]:rounded-2.5 [&_header_button]:[background:#edf0f1] [&_header_button]:text-(--body) [&_header_button]:cursor-pointer [&_form]:grid [&_form]:grid-cols-[1.15fr_0.85fr] [&_form]:grid-rows-[1fr_auto] [&_form]:min-h-135 [&_form_>_footer]:col-[1/3] [&_form_>_footer]:h-22 [&_form_>_footer]:flex [&_form_>_footer]:items-center [&_form_>_footer]:justify-end [&_form_>_footer]:gap-4 [&_form_>_footer]:[border-top:1px_solid_var(--border)] [&_form_>_footer]:p-[0_32px] max-[900px]:w-[calc(100vw-24px)]" role="dialog" aria-modal="true" aria-label={custom ? 'Add custom appliance' : 'Add appliance'}>
               <header>
                 <h2>{custom ? 'Add a custom appliance' : 'Add an appliance'}</h2>
@@ -126,8 +126,8 @@ export default function AppliancesPage() {
                     <span className="sr-only absolute w-px h-px overflow-hidden [clip:rect(0_0_0_0)]">Search appliances</span>
                     <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search appliances..." />
                   </label>
-                  <div className="max-[900px]:grid-cols-2 max-[600px]:grid-cols-[1fr] grid grid-cols-3 gap-4 mt-6 [&_button]:min-h-37.5 [&_button]:flex [&_button]:flex-col [&_button]:items-start [&_button]:justify-between [&_button]:[border:1px_solid_var(--border)] [&_button]:rounded-2xl [&_button]:[background:white] [&_button]:p-6 [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer [&_button.active]:[border:2px_solid_var(--primary)] [&_button.active]:[background:#edf7f9]">
-                    {(query ? filteredCatalog : catalog).slice(0, 6).map((item) => {
+                  <div className="utility-modal__catalog-list max-[900px]:grid-cols-2 max-[600px]:grid-cols-[1fr] grid grid-cols-3 gap-4 mt-6 [&_button]:min-h-37.5 [&_button]:flex [&_button]:flex-col [&_button]:items-start [&_button]:justify-between [&_button]:[border:1px_solid_var(--border)] [&_button]:rounded-2xl [&_button]:p-6 [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer [&_button.active]:[border:2px_solid_var(--primary)] [&_button.active]:[background:#edf7f9] [&_span]:text-left">
+                    {(query ? filteredCatalog : catalog).map((item) => {
                       const Icon = iconByName[item.name] || Fan
                       return (
                       <button

@@ -106,7 +106,7 @@
   }
 
   select {
-    @apply appearance-none rounded-2xl border border-border bg-white px-4 py-3 pr-10 text-body shadow-sm outline-none transition;
+    @apply appearance-none rounded-2xl border border-border bg-white px-4 py-3 pr-10 text-body outline-none transition;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23606b73' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-position: right 0.875rem center;
     background-repeat: no-repeat;
@@ -196,6 +196,20 @@
   }
 }
 
+@utility synergize-background {
+  background-image: url("/synergize-neutral-background.png");
+  background-repeat: repeat-y;
+  background-size: cover;
+  opacity: 1;
+}
+
+@utility synergize-landing-background {
+  background-image: url("/synergize-display-background.png");
+  background-repeat: repeat-y;
+  background-size: cover;
+  opacity: 1;
+}
+
 body {
   margin: 0;
   min-width: 320px;
@@ -216,7 +230,7 @@ body {
 .register-page,
 .onboarding-page {
   min-height: 100svh;
-  padding-top: 6.5rem;
+  padding-top: 2rem;
   padding-bottom: 2rem;
   overflow-x: hidden;
 }
@@ -225,7 +239,6 @@ body {
   width: min(100%, 34.375rem);
   min-width: 0;
   min-height: 0;
-  gap: clamp(1.5rem, 4vw, 3rem);
   padding: clamp(1.5rem, 5vw, 3rem);
 }
 
@@ -263,12 +276,22 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
+.mobile-sheet-panel > button,
+.utility-action-sheet > button {
+  border-radius: 1rem;
+}
+
 .mobile-sheet-panel > header,
 .utility-action-sheet > header {
   position: sticky;
   top: 0;
   z-index: 3;
   background: var(--surface);
+}
+
+.mobile-sheet-panel > header > button,
+.utility-action-sheet > header > button {
+  border-radius: 0.5rem;
 }
 
 .mobile-sheet-panel > form > footer,
@@ -280,178 +303,18 @@ body {
   background: var(--surface);
 }
 
+.utility-modal__catalog-list {
+  max-height: min(26rem, 48vh);
+  min-height: 0;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
+}
+
 .mobile-sheet-panel > form > footer {
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
-}
-
-@media (max-width: 900px) {
-  .onboarding-page {
-    align-content: start;
-    justify-items: center;
-  }
-
-  .onboarding-page .onboarding-step-card {
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-    padding: 1.5rem !important;
-  }
-}
-
-@media (max-width: 900px) {
-  .app-shell-content {
-    padding: 1.25rem 1.5rem 2rem;
-  }
-
-  .app-shell-content .app-card {
-    padding: 1.5rem;
-  }
-}
-
-@media (max-width: 600px) {
-  .auth-page,
-  .register-page {
-    align-content: start;
-    justify-items: center;
-    padding: 6rem 0.75rem 1.5rem;
-  }
-
-  .auth-card,
-  .register-card,
-  .register-card-wide {
-    width: 100%;
-    max-width: none;
-    gap: 1.5rem;
-    padding: 1.25rem;
-  }
-
-  .register-card header h1 {
-    font-size: 1.75rem;
-    line-height: 1.2;
-  }
-
-  .register-card > div:last-child {
-    flex-wrap: wrap;
-  }
-
-  .onboarding-page {
-    align-content: start;
-    justify-items: center;
-    gap: 2rem;
-    padding: 6rem 0.75rem 1.5rem;
-  }
-
-  .onboarding-page .onboarding-step {
-    width: 100% !important;
-    max-width: 100%;
-    min-width: 0;
-    gap: 1.5rem;
-    overflow-wrap: anywhere;
-  }
-
-  .onboarding-page .onboarding-step h1 {
-    font-size: clamp(1.6rem, 7vw, 2rem);
-    line-height: 1.2;
-    letter-spacing: -0.04em;
-  }
-
-  .onboarding-page .onboarding-step-card {
-    padding: 1.25rem !important;
-  }
-
-  .onboarding-page .onboarding-step-card article {
-    min-width: 0;
-    padding: 1rem;
-  }
-
-  .onboarding-page .onboarding-step-card > div {
-    min-width: 0;
-  }
-
-  .onboarding-page .onboarding-step-card br {
-    display: none;
-  }
-
-  .mobile-sheet-backdrop {
-    display: flex !important;
-    align-items: flex-end !important;
-    justify-content: center;
-    padding: 0 !important;
-  }
-
-  .mobile-sheet-panel,
-  .utility-action-sheet {
-    width: 100% !important;
-    max-width: none !important;
-    max-height: min(90dvh, calc(100dvh - env(safe-area-inset-top) - 0.5rem)) !important;
-    margin: 0;
-    border-right: 0 !important;
-    border-bottom: 0 !important;
-    border-left: 0 !important;
-    border-radius: 1.5rem 1.5rem 0 0 !important;
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  .mobile-sheet-panel > header,
-  .utility-action-sheet > header {
-    min-height: 4rem;
-    height: auto !important;
-    padding: 0.875rem 1rem !important;
-  }
-
-  .mobile-sheet-panel > form {
-    gap: 1rem;
-    padding: 1rem !important;
-  }
-
-  .mobile-sheet-panel > form > footer,
-  .history-action-sheet > form > footer,
-  .utility-action-sheet > form > footer {
-    min-height: 4rem;
-    height: auto !important;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom)) !important;
-  }
-
-  .utility-action-sheet > form {
-    display: flex !important;
-    flex-direction: column;
-    min-height: 0 !important;
-  }
-
-  .utility-action-sheet > form > div {
-    flex: 0 0 auto;
-    padding: 1rem !important;
-  }
-
-  .utility-action-sheet .utility-modal__catalog > div {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .utility-action-sheet .utility-modal__catalog > div button {
-    min-height: 6rem;
-    padding: 0.875rem;
-  }
-
-  .history-action-sheet > form > div {
-    padding: 1rem !important;
-  }
-
-  .history-action-sheet > form {
-    min-width: 0;
-  }
-
-  .app-shell-content {
-    padding: 1rem 1rem 1.5rem;
-  }
-
-  .app-shell-content .app-card {
-    padding: 1.25rem;
-  }
-
-  .app-shell-content > main {
-    padding-bottom: 1.5rem;
-  }
 }
 
 .dark body {
@@ -655,6 +518,178 @@ body {
   .text-xs { font-size: 0.75rem; }
 }
 
+@media (max-width: 900px) {
+  .onboarding-page {
+    align-content: center;
+    justify-items: center;
+  }
+
+  .onboarding-page .onboarding-step-card {
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 1.5rem !important;
+  }
+
+  .app-shell-content {
+    padding: 1.25rem 1.5rem 2rem;
+  }
+
+  .app-shell-content .app-card {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .synergize-background {
+    background: var(--surface);
+  }
+
+  .auth-card,
+  .register-card,
+  .register-card-wide {
+    width: 100%;
+    max-width: none;
+    gap: 1.5rem;
+    padding: 1.25rem;
+  }
+
+  .register-card header h1 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+  }
+
+  .register-card > div:last-child {
+    flex-wrap: wrap;
+  }
+
+  .auth-page,
+  .register-page, 
+  .onboarding-page {
+    align-content: center;
+    justify-items: center;
+    gap: 2rem;
+    padding: 5rem 1.5rem 3rem;
+  }
+
+  .onboarding-page .onboarding-step, .auth-card {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    min-width: 0;
+    gap: 2rem;
+    overflow-wrap: anywhere;
+  }
+
+  .onboarding-page .onboarding-step h1 {
+    font-size: clamp(1.6rem, 7vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -0.04em;
+  }
+
+  .onboarding-page .onboarding-step-card {
+    padding: 1rem !important;
+  }
+
+  .onboarding-page .onboarding-step-card article {
+    min-width: 0;
+    padding: 1rem;
+  }
+
+  .onboarding-page .onboarding-step-card > div {
+    min-width: 0;
+  }
+
+  .onboarding-page .onboarding-step-card br {
+    display: none;
+  }
+
+  .mobile-sheet-backdrop {
+    display: flex !important;
+    align-items: flex-end !important;
+    justify-content: center;
+    padding: 0 !important;
+  }
+
+  .mobile-sheet-panel,
+  .utility-action-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: min(90dvh, calc(100dvh - env(safe-area-inset-top) - 0.5rem)) !important;
+    margin: 0;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    border-left: 0 !important;
+    border-radius: 1.5rem 1.5rem 0 0 !important;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .mobile-sheet-panel > header,
+  .utility-action-sheet > header {
+    min-height: 5rem;
+    height: auto !important;
+    padding: 1rem 1.25rem !important;
+  }
+
+  .mobile-sheet-panel > form {
+    gap: 1rem;
+    padding: 0rem !important;
+  }
+
+  .mobile-sheet-panel > form > footer,
+  .history-action-sheet > form > footer,
+  .utility-action-sheet > form > footer {
+    min-height: 4rem;
+    height: auto !important;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem max(0.75rem, env(safe-area-inset-bottom)) !important;
+  }
+
+  .utility-action-sheet > form {
+    display: flex !important;
+    flex-direction: column;
+    min-height: 0 !important;
+  }
+
+  .utility-action-sheet > form > div {
+    flex: 0 0 auto;
+    padding: 1rem !important;
+  }
+
+  .utility-action-sheet .utility-modal__catalog > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .utility-modal__catalog-list {
+    max-height: min(18rem, 32dvh);
+  }
+
+  .utility-action-sheet .utility-modal__catalog > div button {
+    min-height: 6rem;
+    padding: 0.875rem;
+  }
+
+  .history-action-sheet > form > div {
+    padding: 1rem !important;
+  }
+
+  .history-action-sheet > form {
+    min-width: 0;
+  }
+
+  .app-shell-content {
+    padding: 1rem 1rem 1.5rem;
+  }
+
+  .app-shell-content .app-card {
+    padding: 1.25rem;
+  }
+
+  .app-shell-content > main {
+    padding-bottom: 1.5rem;
+  }
+}
+
 .notification-enter {
   animation: notification-enter 180ms ease-out both;
 }
@@ -684,11 +719,4 @@ body {
   .advisor-thinking-dot {
     animation: none;
   }
-}
-
-@utility synergize-background {
-  background-image: url("/synergize-background.png");
-  background-repeat: repeat-y;
-  background-size: cover;
-  opacity: 1;
 }

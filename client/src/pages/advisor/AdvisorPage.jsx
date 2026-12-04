@@ -155,7 +155,7 @@ export default function AdvisorPage() {
       <main className="mx-auto grid min-h-[calc(100vh-84px)] w-full max-w-342.5 grid-rows-[auto_minmax(0,1fr)] gap-6 py-6 max-[600px]:gap-4 max-[600px]:py-3">
         <header className="grid justify-items-center gap-4 text-center [&_h1]:m-0 [&_h1]:text-5xl [&_h1]:leading-tight [&_h1]:tracking-[-2.5px] [&_p]:m-0 [&_p]:max-w-3xl [&_p]:leading-6 [&_p]:text-text">
           <h1>AI Advisor</h1>
-          <p>Ask about your home’s electricity and water use.</p>
+          <p>AI assistant for your home's utility consumption.</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <select aria-label="Previous conversation" value={conversationId} onChange={(event) => event.target.value ? openConversation(event.target.value) : newConversation()} disabled={sending} className="min-h-11 min-w-80 rounded-xl border border-border bg-white px-3 text-body disabled:opacity-60">
               <option value="">New conversation</option>
@@ -170,7 +170,7 @@ export default function AdvisorPage() {
             {messages.length === 0 ? (
               <div className="grid min-h-64 place-content-center justify-items-center gap-3 px-4 text-center text-text">
                 <span className="grid size-12 place-items-center rounded-2xl bg-accent text-primary"><Sparkles size={22} aria-hidden="true" /></span>
-                <p className="m-0 max-w-md leading-6">Ask a question about your home’s utility use to get practical suggestions based on your saved data.</p>
+                <p className="m-0 max-w-md leading-6">{`Hello, ${profile.firstName}!`} Ask anything about your home to get practical suggestions based on your saved data.</p>
               </div>
             ) : (
               <div className="grid content-start gap-5">

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import AppButton from '../../components/AppButton'
 import { useApp } from '../../context/AppContext'
-import LandingNavbar from '../../components/LandingNavbar'
+import Navbar from '../../components/Navbar'
 
 export default function VerifyEmailPendingPage() {
   const navigate = useNavigate()
@@ -42,8 +42,8 @@ export default function VerifyEmailPendingPage() {
 
   return (
     <main className="min-h-screen grid place-items-center relative overflow-hidden synergize-background">
-      <LandingNavbar withBackground={false} isLanding={false}></LandingNavbar>
-      <section className="rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] w-[min(900px,calc(100vw-48px))] min-h-102.5 flex flex-col justify-center gap-8 relative z-1 [border:2px_solid_var(--border)] rounded-12 [background:white] p-12 [&_header_h1]:m-[0_0_12px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-2.4px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
+      <Navbar withBackground={false} isLanding={false}></Navbar>
+      <section className="rounded-4xl max-[600px]:w-[calc(100vw-24px)] max-[600px]:max-h-[calc(100vh-100px)] w-[min(900px,calc(100vw-48px))] min-h-102.5 flex flex-col justify-center gap-8 relative z-1 rounded-12 [background:white] p-12 [&_header_h1]:m-[0_0_12px] [&_header_h1]:text-(--body) [&_header_h1]:tracking-[-2.4px] [&_header_p]:m-0 [&_header_p]:text-(--text) max-[900px]:w-[calc(100vw-32px)] max-[900px]:max-h-[calc(100vh-120px)] max-[900px]:overflow-y-auto max-[900px]:rounded-4xl max-[900px]:p-6">
         <header>
           <h1>Let’s begin your Synergize journey</h1>
           <p>Verify your email before sharing your personal information.</p>
@@ -51,7 +51,7 @@ export default function VerifyEmailPendingPage() {
         <p className="m-0 text-(--body)">
           We sent a verification link to <strong>{registration.email}</strong>. Open it from your inbox to confirm your address and continue registration.
         </p>
-        <div className="max-[600px]:flex-col max-[600px]:items-stretch flex items-center gap-8">
+        <div className="max-[600px]:flex-col max-[600px]:text-center max-[600px]:items-stretch flex items-center gap-8">
           <AppButton onClick={resend}>Resend verification email</AppButton>
           <Link className="font-medium text-primary hover:underline" to="/register">Use a different email</Link>
         </div>

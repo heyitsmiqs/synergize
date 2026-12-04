@@ -167,7 +167,7 @@ export default function AccountSettingsPage() {
             <AppCard className="rounded-4xl p-8 [&_h2]:mx-0 [&_h2]:mb-6 [&_h2]:text-(--body) grid gap-4 max-[600px]:min-w-0 max-[600px]:p-4.5">
               <h2>Email &amp; security</h2>
               <FormField id="account-email" label="Email address" type="email" value={form.email || ''} readOnly />
-              <div className="[&_button]:[border:0] [&_button]:[background:transparent] [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer flex justify-between text-(--text) max-[600px]:flex-wrap max-[600px]:gap-2"><span>{profile.emailVerified ? 'Verified email' : 'Email not verified'}</span><button type="button" onClick={openEmailDialog}>Change email</button></div>
+              <div className="[&_button]:[border:0] [&_button]:[background:transparent] [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer flex justify-between text-(--text) max-[600px]:flex-wrap max-[600px]:gap-2"><span className={profile.emailVerified ? 'text-green-800' : 'text-[#b42318]'}>{profile.emailVerified ? 'Verified email' : 'Email not verified'}</span><button type="button" onClick={openEmailDialog}>Change email</button></div>
               <FormField id="account-password" label="Current password" type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
               <FormField id="account-new-password" label="New password" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
               <div className="max-[600px]:flex-col max-[600px]:items-stretch flex gap-4 mt-2 max-[600px]:gap-2.5">

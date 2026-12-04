@@ -6,7 +6,7 @@ export default function PageHeader({
   className = '',
 }) {
   return (
-    <header className={`mb-6 grid min-h-46 grid-cols-[minmax(0,1fr)_auto] grid-rows-[24px_58px_53px] gap-x-6 gap-y-2 pt-6 max-[700px]:mb-4 max-[700px]:h-fit max-[700px]:grid-cols-1 ${action ? 'max-[700px]:grid-rows-[24px_auto_auto_auto]' : 'max-[700px]:grid-rows-[24px_auto]'} max-[700px]:gap-y-4 max-[700px]:pt-4 ${className}`.trim()}>
+    <header className={`mb-16 grid h-fit grid-cols-[minmax(0,1fr)_auto] grid-rows-[24px_58px_53px] gap-x-6 gap-y-4 pt-6 max-[700px]:mb-8 max-[700px]:h-fit max-[700px]:grid-cols-1 max-[700px]:grid-rows-[2rem_fit-content(4rem)] max-[700px]:gap-y-3 max-[700px]:pt-4 ${className}`.trim()}>
       <p className="col-span-2 row-start-1 m-0 min-h-6 min-w-0 truncate text-base font-semibold uppercase tracking-wide text-text max-[700px]:col-span-1">
         {breadcrumb}
       </p>
