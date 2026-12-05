@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
-import { timingSafeEqual } from 'node:crypto'
+import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { OAuth2Client } from 'google-auth-library'
 import { AuthToken, Home, Session, User } from '../models/index.js'
 import { HttpError } from '../middleware/routeErrors.js'
 import { sendActionEmail } from '../services/email.js'
@@ -178,28 +179,7 @@ export async function resendVerification(req, res) {
   return res.json({ message: 'If the account needs verification, a link will be sent shortly.' })
 }
 
-export async function login(req, res) {
-  const identifier = req.body.identifier.toLowerCase()
-  const user = await User.findOne({ $or: [{ username: identifier }, { email: identifier }] }).select('+passwordHash')
-  if (!user) throw new HttpError(401, 'INVALID_CREDENTIALS', 'Incorrect credentials.')
-  if (user.lockUntil && user.lockUntil > new Date()) {
-    throw new HttpError(423, 'ACCOUNT_LOCKED', 'This account is temporarily locked. Try again later.')
-  }
-
-  const passwordMatches = await bcrypt.compare(req.body.password, user.passwordHash)
-  if (!passwordMatches) {
-    const failedLoginAttempts = user.failedLoginAttempts + 1
-    user.failedLoginAttempts = failedLoginAttempts >= 5 ? 0 : failedLoginAttempts
-    user.lockUntil = failedLoginAttempts >= 5 ? new Date(Date.now() + 15 * 60_000) : null
-    await user.save()
-    throw new HttpError(401, 'INVALID_CREDENTIALS', 'Incorrect credentials.')
-  }
-  if (!user.emailVerified) throw new HttpError(403, 'EMAIL_NOT_VERIFIED', 'Verify your email before signing in.')
-
-  user.failedLoginAttempts = 0
-  user.lockUntil = null
-  await user.save()
-  const persistent = req.body.remember
+async function createSessionAndRespond(req, res, user, persistent, extra = {}) {
   const expiresAt = new Date(Date.now() + (persistent
     ? process.env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60_000
     : process.env.SESSION_TTL_HOURS * 60 * 60_000))
@@ -220,7 +200,121 @@ export async function login(req, res) {
     accessToken: signAccessToken(user._id, session._id),
     user: serializeUser(user),
     homes: homes.map(serializeDocument),
+    ...extra,
   })
+}
+
+async function generateUniqueUsername(email) {
+  const localPart = email.split('@')[0].toLowerCase().replace(/[^a-z0-9_.-]/g, '')
+  let base = localPart.slice(0, 22)
+  if (base.length < 3) base = `${base}user`.slice(0, 10)
+  if (!await User.exists({ username: base })) return base
+
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const suffix = randomBytes(2).toString('hex')
+    const candidate = `${base.slice(0, 25)}_${suffix}`
+    if (!await User.exists({ username: candidate })) return candidate
+  }
+  return `user_${randomBytes(4).toString('hex')}`
+}
+
+function extractGoogleNames(payload) {
+  const fullName = (payload.name || '').trim()
+  const parts = fullName ? fullName.split(/\s+/) : []
+  const firstName = (payload.given_name || parts[0] || 'Synergize').trim().slice(0, 80)
+  const lastName = (payload.family_name || (parts.length > 1 ? parts.slice(1).join(' ') : '') || 'User').trim().slice(0, 80)
+  return { firstName, lastName }
+}
+
+export async function login(req, res) {
+  const identifier = req.body.identifier.toLowerCase()
+  const user = await User.findOne({ $or: [{ username: identifier }, { email: identifier }] }).select('+passwordHash')
+  if (!user) throw new HttpError(401, 'INVALID_CREDENTIALS', 'Incorrect credentials.')
+  if (user.lockUntil && user.lockUntil > new Date()) {
+    throw new HttpError(423, 'ACCOUNT_LOCKED', 'This account is temporarily locked. Try again later.')
+  }
+
+  if (!user.passwordHash) {
+    throw new HttpError(401, 'INVALID_CREDENTIALS', 'Incorrect credentials.')
+  }
+
+  const passwordMatches = await bcrypt.compare(req.body.password, user.passwordHash)
+  if (!passwordMatches) {
+    const failedLoginAttempts = user.failedLoginAttempts + 1
+    user.failedLoginAttempts = failedLoginAttempts >= 5 ? 0 : failedLoginAttempts
+    user.lockUntil = failedLoginAttempts >= 5 ? new Date(Date.now() + 15 * 60_000) : null
+    await user.save()
+    throw new HttpError(401, 'INVALID_CREDENTIALS', 'Incorrect credentials.')
+  }
+  if (!user.emailVerified) throw new HttpError(403, 'EMAIL_NOT_VERIFIED', 'Verify your email before signing in.')
+
+  user.failedLoginAttempts = 0
+  user.lockUntil = null
+  await user.save()
+  return createSessionAndRespond(req, res, user, req.body.remember)
+}
+
+export async function googleLogin(req, res) {
+  const clientId = process.env.GOOGLE_CLIENT_ID
+  if (!clientId) {
+    throw new HttpError(503, 'GOOGLE_SSO_NOT_CONFIGURED', 'Google Sign-In is not configured on the server.')
+  }
+
+  let payload
+  try {
+    const client = new OAuth2Client(clientId)
+    const ticket = await client.verifyIdToken({ idToken: req.body.credential, audience: clientId })
+    payload = ticket.getPayload()
+  } catch {
+    throw new HttpError(401, 'INVALID_GOOGLE_TOKEN', 'Google sign-in could not be verified. Please try again.')
+  }
+
+  if (!payload?.sub || !payload?.email) {
+    throw new HttpError(401, 'INVALID_GOOGLE_TOKEN', 'Google sign-in did not provide an email address.')
+  }
+  if (!payload.email_verified) {
+    throw new HttpError(403, 'GOOGLE_EMAIL_UNVERIFIED', 'Your Google account email must be verified.')
+  }
+
+  const email = payload.email.trim().toLowerCase()
+  const googleId = payload.sub
+  let user = await User.findOne({ $or: [{ googleId }, { email }] })
+  let isNewUser = false
+
+  if (user) {
+    if (user.lockUntil && user.lockUntil > new Date()) {
+      throw new HttpError(423, 'ACCOUNT_LOCKED', 'This account is temporarily locked. Try again later.')
+    }
+    if (!user.googleId) user.googleId = googleId
+    if (!user.emailVerified) {
+      user.emailVerified = true
+      user.emailVerifiedAt = new Date()
+    }
+    if (!user.profilePicture?.url && payload.picture) {
+      user.profilePicture = { url: payload.picture, publicId: '' }
+    }
+    user.failedLoginAttempts = 0
+    user.lockUntil = null
+    await user.save()
+  } else {
+    isNewUser = true
+    const username = await generateUniqueUsername(email)
+    const { firstName, lastName } = extractGoogleNames(payload)
+    user = await User.create({
+      email,
+      username,
+      googleId,
+      authProvider: 'google',
+      hasPassword: false,
+      emailVerified: true,
+      emailVerifiedAt: new Date(),
+      firstName,
+      lastName,
+      profilePicture: payload.picture ? { url: payload.picture, publicId: '' } : {},
+    })
+  }
+
+  return createSessionAndRespond(req, res, user, req.body.remember, { isNewUser })
 }
 
 export async function refresh(req, res) {
@@ -312,6 +406,7 @@ export async function resetPassword(req, res) {
   if (!user) throw new HttpError(400, 'INVALID_TOKEN', 'This password reset link is invalid or expired.')
 
   user.passwordHash = await bcrypt.hash(req.body.password, 12)
+  user.hasPassword = true
   user.failedLoginAttempts = 0
   user.lockUntil = null
   await user.save()

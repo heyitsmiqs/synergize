@@ -27,6 +27,7 @@ export default function AccountSettingsPage() {
   const [dialogBusy, setDialogBusy] = useState(false)
   const [avatarUploading, setAvatarUploading] = useState(false)
   const avatarInput = useRef(null)
+  const hasPassword = profile.hasPassword !== false
 
   const save = async (event) => {
     event.preventDefault()
@@ -48,10 +49,12 @@ export default function AccountSettingsPage() {
   const updatePassword = async () => {
     setError('')
     try {
-      await runWithLoading(() => api.patch('/users/me/password', { currentPassword, newPassword }))
+      const payload = hasPassword ? { currentPassword, newPassword } : { newPassword }
+      const { data } = await runWithLoading(() => api.patch('/users/me/password', payload))
+      if (data.user) setProfile(data.user)
       setCurrentPassword('')
       setNewPassword('')
-      notify('Password updated.')
+      notify(hasPassword ? 'Password updated.' : 'Password set.')
     } catch (requestError) { setError(apiErrorMessage(requestError)) }
   }
 
@@ -107,7 +110,7 @@ export default function AccountSettingsPage() {
     event.preventDefault()
     setDialogBusy(true)
     try {
-      await restartOnboarding(restartPassword)
+      await restartOnboarding(hasPassword ? { password: restartPassword } : { confirmEmail: restartPassword })
       setDialog(null)
       notify('Your home setup has been reset.')
       navigate('/onboarding', { replace: true })
@@ -117,9 +120,11 @@ export default function AccountSettingsPage() {
 
   const removeAccount = async (event) => {
     event.preventDefault()
+    setError('')
     setDialogBusy(true)
     try {
-      await runWithLoading(() => api.delete('/users/me', { data: { password: deletePassword } }))
+      const payload = hasPassword ? { password: deletePassword } : { confirmEmail: deletePassword }
+      await runWithLoading(() => api.delete('/users/me', { data: payload }))
       setDialog(null)
       notify('Account deleted.')
       await logout()
@@ -168,10 +173,14 @@ export default function AccountSettingsPage() {
               <h2>Email &amp; security</h2>
               <FormField id="account-email" label="Email address" type="email" value={form.email || ''} readOnly />
               <div className="[&_button]:[border:0] [&_button]:[background:transparent] [&_button]:text-(--body) [&_button]:font-semibold [&_button]:cursor-pointer flex justify-between text-(--text) max-[600px]:flex-wrap max-[600px]:gap-2"><span className={profile.emailVerified ? 'text-green-800' : 'text-[#b42318]'}>{profile.emailVerified ? 'Verified email' : 'Email not verified'}</span><button type="button" onClick={openEmailDialog}>Change email</button></div>
-              <FormField id="account-password" label="Current password" type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
-              <FormField id="account-new-password" label="New password" type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
+              {hasPassword ? (
+                <FormField id="account-password" label="Current password" type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
+              ) : (
+                <p className="m-0 text-sm text-(--text)">Signed in with Google. Set a password below if you also want to sign in with your email.</p>
+              )}
+              <FormField id="account-new-password" label={hasPassword ? 'New password' : 'Set password'} type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
               <div className="max-[600px]:flex-col max-[600px]:items-stretch flex gap-4 mt-2 max-[600px]:gap-2.5">
-                <AppButton type="button" onClick={updatePassword}>Update password</AppButton>
+                <AppButton type="button" onClick={updatePassword}>{hasPassword ? 'Update password' : 'Set password'}</AppButton>
                 <button type="button" className="h-15 rounded-2xl border border-border bg-transparent px-6 font-semibold text-body cursor-pointer" onClick={openRestartDialog}>Redo onboarding</button>
                 <button type="button" className="h-15 [border:0] rounded-2xl [background:#c83c3c] px-6 text-[white] font-semibold cursor-pointer" onClick={openDeleteDialog}>Delete account</button>
               </div>
@@ -207,7 +216,9 @@ export default function AccountSettingsPage() {
         {dialog === 'delete-account' ? (
           <AppDialog
             title="Delete your account?"
-            description="This permanently deletes your account and every home and its related data. This action cannot be undone. Enter your password to confirm."
+            description={hasPassword
+              ? 'This permanently deletes your account and every home and its related data. This action cannot be undone. Enter your password to confirm.'
+              : `This permanently deletes your account and every home and its related data. This action cannot be undone. Type ${profile.email} to confirm.`}
             onClose={() => setDialog(null)}
             onSubmit={removeAccount}
             submitLabel="Delete account"
@@ -216,13 +227,19 @@ export default function AccountSettingsPage() {
             busy={dialogBusy}
             error={error}
           >
-            <FormField id="delete-account-password" label="Password" type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} required autoFocus />
+            {hasPassword ? (
+              <FormField id="delete-account-password" label="Password" type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} required autoFocus />
+            ) : (
+              <FormField id="delete-account-email" label="Confirm email address" type="email" placeholder={profile.email} value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} required autoFocus />
+            )}
           </AppDialog>
         ) : null}
         {dialog === 'restart-onboarding' ? (
           <AppDialog
             title="Start fresh?"
-            description="This removes all home profiles and their appliances, water activities, bills, rates, and advisor conversations. Your account, email, password, and personal details will stay. You’ll return to onboarding to set up a home again. Enter your password to confirm."
+            description={hasPassword
+              ? 'This removes all home profiles and their appliances, water activities, bills, rates, and advisor conversations. Your account, email, password, and personal details will stay. You’ll return to onboarding to set up a home again. Enter your password to confirm.'
+              : `This removes all home profiles and their appliances, water activities, bills, rates, and advisor conversations. Your account, email, and personal details will stay. You’ll return to onboarding to set up a home again. Type ${profile.email} to confirm.`}
             onClose={() => setDialog(null)}
             onSubmit={redoOnboarding}
             submitLabel="Delete home data and restart"
@@ -231,7 +248,11 @@ export default function AccountSettingsPage() {
             busy={dialogBusy}
             error={error}
           >
-            <FormField id="restart-onboarding-password" label="Password" type="password" autoComplete="current-password" value={restartPassword} onChange={(event) => setRestartPassword(event.target.value)} required autoFocus />
+            {hasPassword ? (
+              <FormField id="restart-onboarding-password" label="Password" type="password" autoComplete="current-password" value={restartPassword} onChange={(event) => setRestartPassword(event.target.value)} required autoFocus />
+            ) : (
+              <FormField id="restart-onboarding-email" label="Confirm email address" type="email" placeholder={profile.email} value={restartPassword} onChange={(event) => setRestartPassword(event.target.value)} required autoFocus />
+            )}
           </AppDialog>
         ) : null}
       </main>

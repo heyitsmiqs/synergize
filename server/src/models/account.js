@@ -12,7 +12,10 @@ const pictureSchema = new Schema({
 const userSchema = new Schema({
   email: { type: String, required: true, lowercase: true, trim: true, maxlength: 254 },
   username: { type: String, required: true, lowercase: true, trim: true, minlength: 3, maxlength: 30 },
-  passwordHash: { type: String, required: true, select: false },
+  passwordHash: { type: String, default: null, select: false },
+  googleId: { type: String, trim: true, default: undefined },
+  authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
+  hasPassword: { type: Boolean, default: true },
   emailVerified: { type: Boolean, default: false, index: true },
   emailVerifiedAt: { type: Date, default: null },
   pendingEmail: { type: String, lowercase: true, trim: true, maxlength: 254, default: null },
@@ -34,6 +37,7 @@ const userSchema = new Schema({
 }, opts('users'))
 userSchema.index({ email: 1 }, { unique: true })
 userSchema.index({ username: 1 }, { unique: true })
+userSchema.index({ googleId: 1 }, { unique: true, partialFilterExpression: { googleId: { $type: 'string' } } })
 
 const sessionSchema = new Schema({
   userId: { type: objectId, ref: 'User', required: true },

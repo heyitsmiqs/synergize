@@ -3,6 +3,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import AppButton from '../../components/AppButton'
 import FormField from '../../components/FormField'
 import SelectField from '../../components/SelectField'
+import GoogleSignInButton from '../../components/GoogleSignInButton'
 import { useApp } from '../../context/AppContext'
 import Navbar from '../../components/Navbar'
 
@@ -169,7 +170,7 @@ export default function RegisterPage() {
   return (
     <main className="register-page relative grid min-h-screen place-items-center overflow-x-hidden bg-page px-3 py-3 synergize-background">
       <Navbar withBackground={false} isLanding={false}></Navbar>
-      <section className={`z-1 grid w-full max-w-270 gap-8 rounded-4xl bg-white p-8 max-[600px]:p-4 sm:p-12 ${cardWidth}`}>
+      <section className={`z-1 grid w-full max-w-180 gap-8 rounded-4xl bg-white p-8 max-[600px]:p-4 sm:p-12 ${cardWidth}`}>
         <header>
           <p className="mb-4 text-base font-semibold uppercase tracking-wide text-text">Step {step + 1} of 4</p>
           <h1 className="mb-4 text-body tracking-tight">{title}</h1>
@@ -238,7 +239,7 @@ export default function RegisterPage() {
             </div>
           ) : null}
         </form>
-        <div className="flex items-center justify-between gap-4">
+        <div className={`flex items-center justify-between ${step === 0 ? '' : 'gap-4'}`}>
           {step > 0 ? (
             <button
               className="rounded-xl border-0 bg-transparent px-3 py-2 font-medium text-primary hover:bg-page focus-visible:outline-2 focus-visible:outline-primary"
@@ -248,10 +249,28 @@ export default function RegisterPage() {
               Back
             </button>
           ) : <span />}
-          <AppButton type="submit" form="register-form">
-            Continue
-          </AppButton>
+          {step === 0 ? (
+              <AppButton type="submit" className="w-full" form="register-form">
+                Continue
+              </AppButton>
+            ) : 
+            (
+              <AppButton type="submit" form="register-form">
+                Continue
+              </AppButton>
+            )     
+          }
         </div>
+        {step === 0 ? (
+          <div className="grid gap-4">
+            <div className="flex items-center gap-3 text-sm text-text">
+              <span className="h-px flex-1 bg-[#d3dbdd]" />
+              <span>or</span>
+              <span className="h-px flex-1 bg-[#d3dbdd]" />
+            </div>
+            <GoogleSignInButton text="signup_with" />
+          </div>
+        ) : null}
       </section>
     </main>
   )

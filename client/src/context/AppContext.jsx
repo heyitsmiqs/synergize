@@ -135,6 +135,12 @@ export function AppProvider({ children }) {
     return data
   }), [applySession, runWithLoading])
 
+  const googleLogin = useCallback(async (credential, remember = true) => runWithLoading(async () => {
+    const { data } = await api.post('/auth/google', { credential, remember })
+    applySession(data)
+    return data
+  }), [applySession, runWithLoading])
+
   const register = useCallback(async (account) => runWithLoading(async () => {
     const { data } = await api.post('/auth/register', account)
     return data
@@ -206,8 +212,9 @@ export function AppProvider({ children }) {
     return homeData.home.id
   }), [runWithLoading])
 
-  const restartOnboarding = useCallback(async (password) => runWithLoading(async () => {
-    const { data } = await api.post('/users/me/restart-onboarding', { password })
+  const restartOnboarding = useCallback(async (confirmation) => runWithLoading(async () => {
+    const payload = typeof confirmation === 'string' ? { password: confirmation } : confirmation
+    const { data } = await api.post('/users/me/restart-onboarding', payload)
     setProfile(data.user)
     setOnboardingCompleted(false)
     setHomes([])
@@ -232,6 +239,7 @@ export function AppProvider({ children }) {
     setProfile,
     setRegistration,
     login,
+    googleLogin,
     register,
     logout,
     addHome,

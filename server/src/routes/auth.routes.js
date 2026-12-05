@@ -3,7 +3,7 @@ import rateLimit from 'express-rate-limit'
 import * as auth from '../controllers/authController.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import { validateRequest } from '../middleware/validateRequest.js'
-import { forgotPasswordBody, loginBody, registrationBody, registrationVerificationBody, resetPasswordBody, tokenBody } from './schemas.js'
+import { forgotPasswordBody, googleAuthBody, loginBody, registrationBody, registrationVerificationBody, resetPasswordBody, tokenBody } from './schemas.js'
 
 const router = Router()
 const authActionLimiter = rateLimit({
@@ -19,6 +19,7 @@ router.post('/registration-verification', authActionLimiter, validateRequest({ b
 router.post('/verify-email', authActionLimiter, validateRequest({ body: tokenBody }), auth.verifyEmail)
 router.post('/resend-verification', authActionLimiter, validateRequest({ body: forgotPasswordBody }), auth.resendVerification)
 router.post('/login', authActionLimiter, validateRequest({ body: loginBody }), auth.login)
+router.post('/google', authActionLimiter, validateRequest({ body: googleAuthBody }), auth.googleLogin)
 router.post('/refresh', auth.refresh)
 router.post('/logout', auth.logout)
 router.get('/me', requireAuth, auth.me)

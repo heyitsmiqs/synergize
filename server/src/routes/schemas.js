@@ -31,6 +31,11 @@ export const loginBody = z.object({
   remember: z.boolean().default(false),
 })
 
+export const googleAuthBody = z.object({
+  credential: z.string().min(10).max(4096),
+  remember: z.boolean().default(true),
+})
+
 export const tokenBody = z.object({ token: z.string().min(32).max(512) })
 export const forgotPasswordBody = z.object({ identifier: z.string().trim().min(1).max(254) })
 export const resetPasswordBody = tokenBody.extend({ password })
@@ -50,9 +55,15 @@ export const profileBody = z.object({
   privacyAccepted: z.literal(true).optional(),
 }).refine((value) => Object.keys(value).length > 0, 'At least one profile field is required.')
 
-export const passwordChangeBody = z.object({ currentPassword: z.string().min(1), newPassword: password })
-export const deleteAccountBody = z.object({ password: z.string().min(1) })
-export const restartOnboardingBody = z.object({ password: z.string().min(1) })
+export const passwordChangeBody = z.object({ currentPassword: z.string().min(1).optional(), newPassword: password })
+export const deleteAccountBody = z.object({
+  password: z.string().min(1).optional(),
+  confirmEmail: z.string().trim().email().optional(),
+}).refine((value) => Boolean(value.password || value.confirmEmail), 'Confirmation is required.')
+export const restartOnboardingBody = z.object({
+  password: z.string().min(1).optional(),
+  confirmEmail: z.string().trim().email().optional(),
+}).refine((value) => Boolean(value.password || value.confirmEmail), 'Confirmation is required.')
 export const emailChangeBody = z.object({ email: z.string().email().max(254) })
 
 export const homeBody = z.object({

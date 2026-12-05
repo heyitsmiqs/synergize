@@ -1,6 +1,3 @@
-import { Brand } from './Brand'
-import Navbar from './Navbar'
-
 export default function AuthLayout({ children, title }) {
   return (
     <main className="auth-page synergize-background relative grid min-h-screen place-items-center overflow-x-hidden px-4 py-8">

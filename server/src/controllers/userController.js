@@ -47,15 +47,30 @@ export async function requestEmailChange(req, res) {
   return res.json({ message: 'Check the new email address for a confirmation link.', ...(delivery.debugUrl ? { debugVerificationUrl: delivery.debugUrl } : {}) })
 }
 
+async function verifyAccountAction(user, body) {
+  if (user.passwordHash) {
+    if (!body.password || !await bcrypt.compare(body.password, user.passwordHash)) {
+      throw new HttpError(400, 'INCORRECT_PASSWORD', 'The password is incorrect.')
+    }
+    return
+  }
+  if (!body.confirmEmail || body.confirmEmail.trim().toLowerCase() !== user.email) {
+    throw new HttpError(400, 'CONFIRMATION_MISMATCH', 'Enter your account email address to confirm.')
+  }
+}
+
 export async function changePassword(req, res) {
   const user = await User.findById(req.user._id).select('+passwordHash')
-  if (!await bcrypt.compare(req.body.currentPassword, user.passwordHash)) {
-    throw new HttpError(400, 'INCORRECT_PASSWORD', 'The current password is incorrect.')
+  if (user.passwordHash) {
+    if (!req.body.currentPassword || !await bcrypt.compare(req.body.currentPassword, user.passwordHash)) {
+      throw new HttpError(400, 'INCORRECT_PASSWORD', 'The current password is incorrect.')
+    }
   }
   user.passwordHash = await bcrypt.hash(req.body.newPassword, 12)
+  user.hasPassword = true
   await user.save()
   await Session.deleteMany({ userId: user._id, _id: { $ne: req.session._id } })
-  return res.json({ message: 'Password updated.' })
+  return res.json({ message: 'Password updated.', user: serializeUser(user) })
 }
 
 export async function uploadProfileAvatar(req, res) {
@@ -89,15 +104,17 @@ export async function uploadProfileAvatar(req, res) {
 
 export async function deleteAccount(req, res) {
   const user = await User.findById(req.user._id).select('+passwordHash')
-  if (!await bcrypt.compare(req.body.password, user.passwordHash)) {
-    throw new HttpError(400, 'INCORRECT_PASSWORD', 'The password is incorrect.')
-  }
+  await verifyAccountAction(user, req.body)
 
   const homes = await Home.find({ ownerId: user._id }).select('_id').lean()
   const homeIds = homes.map(({ _id }) => _id)
   await deleteHomeData(homeIds)
   const conversations = await AdvisorConversation.find({ userId: user._id }).select('_id').lean()
   const conversationIds = conversations.map(({ _id }) => _id)
+  if (user.profilePicture?.publicId && process.env.CLOUDINARY_API_SECRET) {
+    await cloudinary.uploader.destroy(user.profilePicture.publicId).catch(() => {})
+  }
+  await User.deleteOne({ _id: user._id })
   await Promise.all([
     conversationIds.length ? AdvisorMessage.deleteMany({ conversationId: { $in: conversationIds } }) : Promise.resolve(),
     AdvisorConversation.deleteMany({ userId: user._id }),
@@ -106,10 +123,6 @@ export async function deleteAccount(req, res) {
     Session.deleteMany({ userId: user._id }),
     AuthToken.deleteMany({ userId: user._id }),
   ])
-  if (user.profilePicture?.publicId && process.env.CLOUDINARY_API_SECRET) {
-    await cloudinary.uploader.destroy(user.profilePicture.publicId).catch(() => {})
-  }
-  await User.deleteOne({ _id: user._id })
   res.clearCookie('refreshToken', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -121,9 +134,7 @@ export async function deleteAccount(req, res) {
 
 export async function restartOnboarding(req, res) {
   const user = await User.findById(req.user._id).select('+passwordHash')
-  if (!await bcrypt.compare(req.body.password, user.passwordHash)) {
-    throw new HttpError(400, 'INCORRECT_PASSWORD', 'The password is incorrect.')
-  }
+  await verifyAccountAction(user, req.body)
 
   const homes = await Home.find({ ownerId: user._id }).select('_id').lean()
   const homeIds = homes.map(({ _id }) => _id)
